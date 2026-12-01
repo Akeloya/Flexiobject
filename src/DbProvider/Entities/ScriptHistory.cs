@@ -10,9 +10,9 @@ namespace FlexiObject.DbProvider.Entities
         public int CreatedBy { get; set; }
         public int ModifiedBy { get; set; }
         public int? PublishedBy { get; set; }
-        public DateTime Created { get; set; }
-        public DateTime Modified { get; set; }
-        public DateTime? Published { get; set; }
+        public System.DateTime Created { get; set; }
+        public System.DateTime Modified { get; set; }
+        public System.DateTime? Published { get; set; }
         public bool IsPublished { get; set; }
     }
 }

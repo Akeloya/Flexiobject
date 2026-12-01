@@ -38,7 +38,7 @@ namespace FlexiObject.API.Setup.Steps
             {
                 Name = "Пользователи",
                 Alias = "Users",
-                Parent = folder
+                ParentId = folder.Id
             });
 
             await AppDbContext.SaveChangesAsync();
@@ -52,7 +52,7 @@ namespace FlexiObject.API.Setup.Steps
             {
                 Name = "Группы безопасности",
                 Alias = "Groups",
-                Parent = folder
+                ParentId = folder.Id
             });
             await AppDbContext.SaveChangesAsync();
 
@@ -60,7 +60,7 @@ namespace FlexiObject.API.Setup.Steps
             {
                 Id = folder.Id,
                 TableName = $"UserTable{folder.Id}",
-                Deleted = false
+                Deleted = 0
             });
 
             await AppDbContext.Database.ExecuteSqlRawAsync($"CREATE TABLE UserTable{folder.Id} " +

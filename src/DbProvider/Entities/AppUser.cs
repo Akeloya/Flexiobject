@@ -22,7 +22,7 @@ namespace FlexiObject.DbProvider.Entities
         public FlexiUserAuthTypes LoginMode { get; set; }
         public string DomainName { get; set; }
         public long? ObjectId { get; set; }
-        public DateTime? Modified { get; set; }
+        public System.DateTime? Modified { get; set; }
         public virtual ObjectDef Object { get; set; }
     }
 }

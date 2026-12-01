@@ -1,71 +1,27 @@
-﻿using System;
-using System.Data.Common;
+using System;
 
 namespace FlexiObject.DbProvider
 {
-    public class SqlConnectionItem : ISqlConnectionItem
+    public sealed class SqlConnectionItem : ISqlConnectionItem
     {
-        private bool _disposed;
-        private readonly DbConnection _connection;
-        public AppDbContext Context { get; }
+        private readonly SqlManager.Session _session;
+        private bool _closed;
+        internal SqlConnectionItem(Guid owner, SqlManager.Session session)
+        { Owner = owner; _session = session; }
         public Guid Owner { get; }
-
-        public SqlConnectionItem(Guid owner, AppDbContext context, DbConnection connection)
-        {
-            _connection = connection;
-            Owner = owner;
-            Context = context;
-        }
-        public SqlConnectionItem(Guid owner, DbConnection connection)
-        {
-            _connection = connection;
-            Owner = owner;
-            Context = new AppDbContext(connection);
-        }
-        public void BeginTransaction()
-        {
-            OnBeginTransaction.Invoke(this, new SqlManagerGetTransactionEventArgs(Owner));
-        }
-
+        public AppDbContext Context { get { CheckOpen(); return _session.Context; } }
+        private void CheckOpen()
+        { if (_closed) throw new ObjectDisposedException(nameof(SqlConnectionItem)); }
+        public void BeginTransaction() { CheckOpen(); _session.Begin(Owner); }
+        public void CommitTransaction() { CheckOpen(); _session.Commit(Owner); }
+        public void RollbackTransaction() { CheckOpen(); _session.Rollback(); }
+        public void TransferOwnership(Guid owner) { CheckOpen(); _session.Transfer(Owner, owner); }
         public void Close()
         {
-            OnClose.Invoke(this, Owner);
+            if (_closed) return;
+            _closed = true;
+            _session.Close(Owner);
         }
-
-        public void CommitTransaction()
-        {
-            OnComminTransaction.Invoke(this, new SqlManagerGetTransactionEventArgs(Owner));
-        }
-
-        public void Dispose()
-        {
-            Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-        ~SqlConnectionItem()
-        {
-            Dispose(false);
-        }
-        public void RollbackTransaction()
-        {
-            throw new NotImplementedException();
-        }
-        protected virtual void Dispose(bool disposing)
-        {
-            if (_disposed)
-                return;
-
-            if (disposing)
-            {
-                Close();
-                _connection.Dispose();
-            }
-
-            _disposed = true;
-        }
-        internal event EventHandler<Guid> OnClose;
-        internal event EventHandler<SqlManagerGetTransactionEventArgs> OnBeginTransaction;
-        internal event EventHandler<SqlManagerGetTransactionEventArgs> OnComminTransaction;
-        internal event EventHandler<SqlManagerGetTransactionEventArgs> OnRollbackTransaction;
+        public void Dispose() => Close();
     }
 }

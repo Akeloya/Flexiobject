@@ -1,4 +1,4 @@
-﻿using FlexiObject.Core.Logging;
+using FlexiObject.Core.Logging;
 using FlexiObject.DbProvider;
 
 using System;
@@ -17,30 +17,26 @@ namespace FlexiOject.DbProvider
 
         protected void ExecuteInTransaction(Action action)
         {
-            var transactionRolledBack = false;
+            var existing = _appDbContext.Database.CurrentTransaction;
+            using var transaction = existing == null ? _appDbContext.Database.BeginTransaction() : null;
             try
             {
-                _appDbContext.Database.BeginTransaction();
                 action();
+                transaction?.Commit();
             }
             catch (Exception ex)
             {
                 _logger.Error(ex);
                 try
                 {
-                    _appDbContext.Database.RollbackTransaction();
-                    transactionRolledBack = true;
+                    (transaction ?? existing)?.Rollback();
+                    _appDbContext.ChangeTracker.Clear();
                 }
                 catch(Exception ex2)
                 {
                     _logger.Error(ex2);
                 }
                 throw;
-            }
-            finally
-            {
-                if(!transactionRolledBack)
-                    _appDbContext.Database.CommitTransaction();
             }
         }
     }

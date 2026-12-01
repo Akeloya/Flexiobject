@@ -7,7 +7,7 @@ namespace FlexiObject.DbProvider.Entities
         public int Id { get; set; }
         public int Type { get; set; }
         public int Reference { get; set; }
-        public DateTime EventDate { get; set; }
+        public System.DateTime EventDate { get; set; }
         public int UserId { get; set; }
         public int FolderId { get; set; }
         public string FolderName { get; set; }

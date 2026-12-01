@@ -1,4 +1,4 @@
-﻿using FlexiObject.Core.Config.SettingsStore;
+using FlexiObject.Core.Config.SettingsStore;
 
 namespace FlexiObject.DbProvider
 {
@@ -9,6 +9,7 @@ namespace FlexiObject.DbProvider
         string DatabaseName { get; set; }
         string UserName { get; set; }
         string UserPassword { get; set; }
+        string ConnectionString => null;
     }
     [JsonSettingSubFolder("Settings")]
     public class AppDbSettings : AJsonSettings, IAppDbSettings
@@ -18,6 +19,7 @@ namespace FlexiObject.DbProvider
         public string DatabaseName { get; set; } = "FlexiObjectDatabase";
         public string UserName { get; set; } = "FlexiObject_User";
         public string UserPassword { get; set; }
+        public string ConnectionString { get; set; }
     }
 
     public enum DbTypes

@@ -1,18 +1,20 @@
-﻿using FlexiObject.Core.Config.SettingsStore;
+using FlexiObject.Core.Config.SettingsStore;
 using FlexiObject.DbProvider;
 
 namespace FlexiOject.DbProvider
 {
     public class DbContextFactory
     {
-        protected readonly JsonSettingsStore JsonSettingsStore;
-        public DbContextFactory(JsonSettingsStore jsonSettingsStore)
+        protected readonly IJsonSettingsStore JsonSettingsStore;
+        private readonly IAppDbSettings _settings;
+        public DbContextFactory(IAppDbSettings settings) { _settings = settings; }
+        public DbContextFactory(IJsonSettingsStore jsonSettingsStore)
         {
             JsonSettingsStore = jsonSettingsStore;
         }
         public virtual AppDbContext Create()
         {
-            var settings = JsonSettingsStore.Load<AppDbSettings>();
+            var settings = _settings ?? JsonSettingsStore.Load<AppDbSettings>();
             return Create(settings);
         }
 

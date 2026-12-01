@@ -7,6 +7,6 @@ namespace FlexiObject.DbProvider.Entities
     {
         public int Id { get; set; }        
         public string TableName { get; set; }
-        public bool Deleted { get; set; }
+        public byte? Deleted { get; set; }
     }
 }

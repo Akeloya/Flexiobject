@@ -20,10 +20,10 @@ namespace FlexiObject.DbProvider.Entities
         public string Alias { get; set; }
         public string Name { get; set; }
         public string NamingScheme { get; set; }
-        public bool InheritNs { get; set; }
-        public int ParentId { get; set; }
-        public int OpenPictureId { get; set; }
-        public int ClosePictureId { get; set; }
+        public bool? InheritNs { get; set; }
+        public int? ParentId { get; set; }
+        public int? OpenPictureId { get; set; }
+        public int? ClosePictureId { get; set; }
         public int? WfHistoryFieldId { get; set; }
         public virtual Picture PictureOpen { get; set; }
         public virtual Picture PictureClose { get; set; }

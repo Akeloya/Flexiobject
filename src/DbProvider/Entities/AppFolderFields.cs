@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace FlexiObject.DbProvider.Entities
 {
     [Table("AppFolderFields")]
-    public class AppFolderField
+    public partial class AppFolderField
     {
         public int Id { get; set; }
         public int FolderFieldId { get; set; }

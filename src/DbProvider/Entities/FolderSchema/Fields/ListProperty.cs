@@ -9,7 +9,7 @@ namespace FlexiObject.DbProvider.Entities
         public string Code { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
-        public int Position { get; set; }
+        public int? Position { get; set; }
         public int FolderId { get; set; }
         public int FieldId { get; set; }
         public virtual ObjectFolder Folder { get; set; }

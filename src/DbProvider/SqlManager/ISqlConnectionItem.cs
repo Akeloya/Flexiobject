@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,6 +11,7 @@ namespace FlexiObject.DbProvider
         void BeginTransaction();
         void CommitTransaction();
         void RollbackTransaction();
+        void TransferOwnership(Guid owner);
         void Close();
     }
 }

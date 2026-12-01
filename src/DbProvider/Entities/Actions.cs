@@ -12,7 +12,7 @@ namespace FlexiObject.DbProvider.Entities
         public string Title { get; set; }
         public string Description { get; set; }
         public string Expression { get; set; }
-        public string Script { get; set; }
+        public int? Script { get; set; }
         public int FolderId { get; set; }
         public virtual ObjectFolder Folder { get; set; }
     }

@@ -3,13 +3,13 @@
 namespace FlexiObject.DbProvider.Entities
 {
     [Table("SchemeFieldsDef")]
-    public class SchemaFieldDefinition
+    public partial class SchemaFieldDefinition
     {
         public int Id { get; set; }
         public short FieldPosition { get; set; }
-        public int FieldSize { get; set; }
+        public short FieldSize { get; set; }
         public string FieldName { get; set; }
-        public short DataType { get; set; }
+        public int DataType { get; set; }
         public bool HasIndex { get; set; }
         public int SchemaDefId { get; set; }
         public virtual SchemeTableDefinition SchemeDef { get; set; }

@@ -7,7 +7,7 @@ namespace FlexiObject.DbProvider.Entities
     public partial class History
     {
         public int Id { get; set; }
-        public DateTime ChangeDate { get; set; }
+        public System.DateTime ChangeDate { get; set; }
         public byte Attribute { get; set; }
         public int? UserField { get; set; }
         public string OldValue { get; set; }
