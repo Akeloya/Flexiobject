@@ -12,7 +12,7 @@
         <TextBox Text="{Binding Name}" />
 
         <TextBlock Text="Server type" />
-        <ComboBox Items="{Binding DatabaseTypes}" SelectedItem="{Binding DbType}" />
+        <ComboBox ItemsSource="{Binding DatabaseTypes}" SelectedItem="{Binding DbType}" />
 
         <TextBlock Text="Server name" />
         <TextBox Text="{Binding ServerName}" />

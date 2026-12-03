@@ -18,12 +18,12 @@ namespace FlexiObject.AppClient.Core.UI
             ModelProperty.Changed.Subscribe(x => HandleModelChanged(x.Sender, x.NewValue.GetValueOrDefault<object>()));
         }
 
-        public static readonly AttachedProperty<object> ModelProperty = AvaloniaProperty.RegisterAttached<View, IContentControl, object>(
+        public static readonly AttachedProperty<object> ModelProperty = AvaloniaProperty.RegisterAttached<View, ContentControl, object>(
             "Model", null, false, BindingMode.OneWay);
 
-        private static void HandleModelChanged(IAvaloniaObject element, object viewValue)
+        private static void HandleModelChanged(AvaloniaObject element, object viewValue)
         {
-            if (element is IContentControl interactElem)
+            if (element is ContentControl interactElem)
             {
                 if (viewValue != null)
                 {
@@ -43,7 +43,7 @@ namespace FlexiObject.AppClient.Core.UI
             element.SetValue(ModelProperty, value);
         }
 
-        public static object GetModel(IAvaloniaObject element)
+        public static object GetModel(AvaloniaObject element)
         {
             return element.GetValue(ModelProperty);
         }

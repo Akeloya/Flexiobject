@@ -73,7 +73,7 @@
                                 HorizontalAlignment="Stretch"
                                 Classes="Info"
                                 DockPanel.Dock="Left"
-                                Items="{Binding Connections}"
+                                ItemsSource="{Binding Connections}"
                                 SelectedItem="{Binding SelectedConnection}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>

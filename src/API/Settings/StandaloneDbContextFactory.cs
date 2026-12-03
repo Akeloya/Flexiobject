@@ -7,7 +7,7 @@ namespace FlexiObject.API.Settings
 {
     public class StandaloneDbContextFactory : DbContextFactory
     {
-        public StandaloneDbContextFactory(JsonSettingsStore jsonSettingsStore) : base(jsonSettingsStore)
+        public StandaloneDbContextFactory(IJsonSettingsStore jsonSettingsStore) : base(jsonSettingsStore)
         {
         }
 
@@ -15,9 +15,9 @@ namespace FlexiObject.API.Settings
         {
             var connectionSettings = JsonSettingsStore.Load<ConnectionSettings>();
             var settings = connectionSettings.GetCurrent();
-            if (settings.IsStandalone)
-                return Create(settings as IAppDbSettings);
-            return base.Create();
+            if (settings is IAppDbSettings databaseSettings && settings.IsStandalone)
+                return Create(databaseSettings);
+            throw new System.InvalidOperationException("The selected connection is not a standalone database.");
         }
     }
 }

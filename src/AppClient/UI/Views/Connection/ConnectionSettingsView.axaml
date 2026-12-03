@@ -43,7 +43,7 @@
             </StackPanel>
             <ListBox
                 MinWidth="200"
-                Items="{Binding Connections}"
+                ItemsSource="{Binding Connections}"
                 ScrollViewer.VerticalScrollBarVisibility="Auto"
                 SelectedItem="{Binding SelectedSettings}">
                 <ListBox.ItemTemplate>

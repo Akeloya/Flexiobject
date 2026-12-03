@@ -16,7 +16,7 @@ namespace FlexiObject.DbProvider
     {
         public AppDbContext CreateDbContext(params string[] args)
         {
-            return new AppDbContext(new JsonSettingsStore().Load<AppDbSettings>());
+            return new AppDbContext(DesignTimeSettings.Create(DbTypes.SqlLight, args));
         }
     }
     public partial class AppDbContext : DbContext

@@ -19,6 +19,7 @@ namespace FlexiObject.API.Setup.Steps
         {
             var folder = await AppDbContext.ObjectFolders.AddAsync(new ObjectFolder
             {
+                Id = 1,
                 Name = "Пользователи и группы",
                 Alias = "Users and groups",
                 ParentId = int.MaxValue,
@@ -36,6 +37,7 @@ namespace FlexiObject.API.Setup.Steps
         {
             var result = await AppDbContext.ObjectFolders.AddAsync(new ObjectFolder
             {
+                Id = 2,
                 Name = "Пользователи",
                 Alias = "Users",
                 ParentId = folder.Id
@@ -50,6 +52,7 @@ namespace FlexiObject.API.Setup.Steps
         {
             var result = await AppDbContext.ObjectFolders.AddAsync(new ObjectFolder
             {
+                Id = 3,
                 Name = "Группы безопасности",
                 Alias = "Groups",
                 ParentId = folder.Id
@@ -58,13 +61,12 @@ namespace FlexiObject.API.Setup.Steps
 
             await AppDbContext.AppTableDefinitions.AddAsync(new SchemeTableDefinition
             {
-                Id = folder.Id,
-                TableName = $"UserTable{folder.Id}",
+                Id = result.Entity.Id,
+                TableName = "UserTable3",
                 Deleted = 0
             });
 
-            await AppDbContext.Database.ExecuteSqlRawAsync($"CREATE TABLE UserTable{folder.Id} " +
-                $"(UniqueId BIGINT PRIMARY KEY)");
+            await AppDbContext.Database.ExecuteSqlRawAsync("CREATE TABLE UserTable3 (UniqueId BIGINT PRIMARY KEY)");
 
             await AppDbContext.SaveChangesAsync();
 

@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DbProvider\FlexiOject.DbProvider.csproj" />
+    <Compile Include="..\TestSupport\*.cs" Link="TestSupport\%(Filename)%(Extension)" />
+    <None Update="Fixtures\LegacySchema.dbml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

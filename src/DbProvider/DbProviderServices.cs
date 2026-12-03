@@ -10,6 +10,8 @@ public static class DbProviderServices
     {
         services.AddSingleton(settings);
         services.AddSingleton<DbContextFactory>(sp => new DbContextFactory(sp.GetRequiredService<IAppDbSettings>()));
+        services.AddSingleton<IAppDbContextFactory>(sp => sp.GetRequiredService<DbContextFactory>());
+        services.AddSingleton<IDatabaseMigrator, DatabaseMigrator>();
         services.AddScoped(sp => sp.GetRequiredService<DbContextFactory>().Create());
         return services;
     }
@@ -18,6 +20,8 @@ public static class DbProviderServices
     {
         services.AddSingleton(store);
         services.AddSingleton<DbContextFactory>(sp => new DbContextFactory(sp.GetRequiredService<IJsonSettingsStore>()));
+        services.AddSingleton<IAppDbContextFactory>(sp => sp.GetRequiredService<DbContextFactory>());
+        services.AddSingleton<IDatabaseMigrator, DatabaseMigrator>();
         services.AddScoped(sp => sp.GetRequiredService<DbContextFactory>().Create());
         return services;
     }

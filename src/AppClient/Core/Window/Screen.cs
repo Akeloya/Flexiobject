@@ -43,12 +43,10 @@ namespace FlexiObject.AppClient.Core
         public Screen()
         {
             DisplayName = GetType().Name;
-            this.WhenActivated((CompositeDisposable disposables) =>
+            this.WhenActivated((Action<IDisposable> dispose) =>
             {
                 ((IActivate)this).ActivateAsync();
-                Disposable
-                    .Create(async () => { await ((IDeactivate)this).DeactivateAsync(true, default); })
-                    .DisposeWith(disposables);
+                dispose(Disposable.Create(async () => { await ((IDeactivate)this).DeactivateAsync(true, default); }));
             });
         }
         public virtual string DisplayName { get; set; }

@@ -23,6 +23,8 @@ namespace FlexiObject.API.Setup.Steps
             var users = new LinkedList<AppUser>();
             users.AddLast(new AppUser()
             {
+                Id = 1,
+                DisplayName = "FlexiAdmin",
                 LoginName = "FlexiAdmin",
                 Password = "FlexiAdmin",
                 IsGroup = false,
@@ -32,6 +34,8 @@ namespace FlexiObject.API.Setup.Steps
             });
             users.AddLast(new AppUser()
             {
+                Id = 2,
+                DisplayName = "FlexiUser",
                 LoginName = "FlexiUser",
                 Password = "FlexiUser",
                 IsGroup = false,

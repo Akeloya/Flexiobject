@@ -15,16 +15,19 @@ namespace FlexiObject.AppServer.Services
         private readonly AppDbContext _context;
         private readonly ILogger _logger;
         private readonly IApplication _application;
+        private readonly IDatabaseMigrator _migrator;
         private const string AdminLogin = "Administrator";
-        public DatabaseCreatingService(AppDbContext context, LoggerFactory loggerFactory, IApplication application)
+        public DatabaseCreatingService(AppDbContext context, LoggerFactory loggerFactory, IApplication application, IDatabaseMigrator migrator)
         {
             _context = context;
             _logger = loggerFactory.Create<DatabaseCreatingService>();
             _application = application;
+            _migrator = migrator;
         }
 
         public void CreateEmptyDatabase(string adminPassword)
         {
+            FlexiObject.Core.Utilities.TaskHelper.RunSync(() => _migrator.MigrateAsync());
             var userTableCount = _context.AppTableDefinitions.Count();
             var userFieldCount = _context.AppFieldDefinitions.Count();
             var userObjCount = _context.ObjectDef.Count();
@@ -32,9 +35,6 @@ namespace FlexiObject.AppServer.Services
             _logger.Trace($"Table count {userTableCount}, field count: {userFieldCount}, user object count {userObjCount}");
             if (userTableCount > 0 || userFieldCount > 0 || userObjCount > 0)
                 throw new DatabaseNotEmptyException();
-
-            var result = _context.Database.EnsureCreated();
-            _logger.Info($"EnshureCreated result: {result}");
 
             AddUsers(adminPassword);
 

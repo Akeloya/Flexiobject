@@ -35,7 +35,7 @@
                 Header="Детали"
                 IsVisible="{Binding Exception, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ItemsControl
-                    Items="{Binding Exception.StackFrames}"
+                    ItemsSource="{Binding Exception.StackFrames}"
                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
                     ScrollViewer.VerticalScrollBarVisibility="Visible">
                     <ItemsControl.ItemTemplate>

@@ -1,80 +1,59 @@
-﻿using FlexiObject.Core.Config;
 using FlexiObject.Core.Config.SettingsStore;
+using FlexiObject.TestSupport;
+using System;
 using System.IO;
-
+using System.Threading.Tasks;
 using Xunit;
 
-namespace FlexiObject.Tests.Core.Config
+namespace FlexiObject.Tests.Core.Config;
+
+public class SettingsStoreTests : IDisposable
 {
-    public class SettingsStoreTests
+    private readonly TestDirectory _directory = new();
+    private class TestSettings : AJsonSettings
     {
-        private const string DefaultStr = "DefaultStr";
-        private const int DefaultInt = 56;
-        private class TestSettings : AJsonSettings
-        {
-            public TestSettings() : base()
-            {
-
-            }
-
-            public string TestStr { get; set; } = DefaultStr;
-            public int TestInt { get; set; } = DefaultInt;
-        }
-
-        [JsonSettingSubFolder("Folder1")]
-        private class TestForSubfolder1Settings : TestSettings { }
-
-        [JsonSettingSubFolder("Folder2")]
-        private class TestForSubfolder2Settings : TestSettings { }
-        [Fact]
-        public void SettingsCreate()
-        {
-            File.Delete(Path.Combine(PathConfigs.GetCommongDataDirectory(), nameof(TestSettings) + ".json"));
-            var jsonSettingsStore = new JsonSettingsStore();
-            var defaultData = jsonSettingsStore.Load<TestSettings>();
-
-            Assert.NotNull(defaultData);
-            Assert.Equal(DefaultStr, defaultData.TestStr);
-            Assert.Equal(DefaultInt, defaultData.TestInt);
-
-            defaultData.TestStr = DefaultStr + DefaultStr;
-            defaultData.TestInt = DefaultInt + DefaultInt;
-
-            jsonSettingsStore.Save(defaultData);
-
-            defaultData = jsonSettingsStore.Load<TestSettings>();
-
-            Assert.Equal(DefaultStr + DefaultStr, defaultData.TestStr);
-            Assert.Equal(DefaultInt + DefaultInt, defaultData.TestInt);
-
-            File.Delete(Path.Combine(PathConfigs.GetCommongDataDirectory(), nameof(TestSettings) + ".json"));
-        }
-        [Fact]
-        public void SettingsWithSubfolders()
-        {
-            var checkPath1 = Path.Combine(PathConfigs.GetCommongDataDirectory(), "Folder1");
-            var checkPath2 = Path.Combine(PathConfigs.GetCommongDataDirectory(), "Folder2");
-
-            if(Directory.Exists(checkPath1))
-                Directory.Delete(checkPath1, true);
-            if(Directory.Exists(checkPath2))
-                Directory.Delete(checkPath2, true);
-
-            var jsonSettingsStore = new JsonSettingsStore();
-            var defaultData1 = jsonSettingsStore.Load<TestForSubfolder1Settings>();
-            Assert.NotNull(defaultData1);
-
-            var defaultData2 = jsonSettingsStore.Load<TestForSubfolder2Settings>();
-            Assert.NotNull(defaultData2);
-
-
-            var test1 = File.Exists(Path.Combine(checkPath1, nameof(TestForSubfolder1Settings) + ".json"));
-            Assert.True(test1);
-            Directory.Delete(checkPath1, true);
-
-            var test2 = File.Exists(Path.Combine(checkPath2, nameof(TestForSubfolder2Settings) + ".json"));
-            Assert.True(test2);
-            Directory.Delete(checkPath2, true);
-        }
+        public string TestStr { get; set; } = "DefaultStr";
+        public int TestInt { get; set; } = 56;
     }
+    [JsonSettingSubFolder("Folder1")]
+    private class FirstSettings : TestSettings { }
+    [JsonSettingSubFolder("Folder2")]
+    private class SecondSettings : TestSettings { }
+
+    [Fact]
+    public async Task SettingsRoundTripUsesOnlyInjectedDirectory()
+    {
+        var store = _directory.CreateSettingsStore();
+        var value = await store.LoadAsync<TestSettings>();
+        Assert.Equal("DefaultStr", value.TestStr);
+        value.TestStr = "updated";
+        value.TestInt = 112;
+        await store.SaveAsync(value);
+        var reloaded = _directory.CreateSettingsStore().Load<TestSettings>();
+        Assert.Equal("updated", reloaded.TestStr);
+        Assert.Equal(112, reloaded.TestInt);
+        Assert.True(File.Exists(Path.Combine(_directory.CommonDataDirectory, "TestSettings.json")));
+    }
+
+    [Fact]
+    public void SettingsWithSubfoldersUseInjectedDirectory()
+    {
+        var store = _directory.CreateSettingsStore();
+        Assert.NotNull(store.Load<FirstSettings>());
+        Assert.NotNull(store.Load<SecondSettings>());
+        Assert.True(File.Exists(Path.Combine(_directory.CommonDataDirectory, "Folder1", "FirstSettings.json")));
+        Assert.True(File.Exists(Path.Combine(_directory.CommonDataDirectory, "Folder2", "SecondSettings.json")));
+    }
+
+    [Fact]
+    public void IndependentStoresDoNotReadOrOverwriteEachOther()
+    {
+        using var other = new TestDirectory();
+        _directory.CreateSettingsStore().Save(new TestSettings { TestStr = "first" });
+        other.CreateSettingsStore().Save(new TestSettings { TestStr = "second" });
+        Assert.Equal("first", _directory.CreateSettingsStore().Load<TestSettings>().TestStr);
+        Assert.Equal("second", other.CreateSettingsStore().Load<TestSettings>().TestStr);
+    }
+
+    public void Dispose() => _directory.Dispose();
 }

@@ -1,5 +1,5 @@
 using Avalonia;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 
 using FlexiObject.Core.Config;
 
@@ -33,7 +33,7 @@ namespace FlexiObject.AppClient
             => AppBuilder.Configure(() => new App(_kernel?.Get<IContainer>()))
                 .UsePlatformDetect()
                 .LogToTrace()
-                .UseReactiveUI();
+                .UseReactiveUI(_ => { });
         public static void DisposeThis()
         {
             _kernel?.Dispose();

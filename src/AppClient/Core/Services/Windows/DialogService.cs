@@ -3,6 +3,7 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
 using FlexiObject.AppClient.Properties;
@@ -11,6 +12,7 @@ using NLog;
 
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace FlexiObject.AppClient.Core.Services.Windows
@@ -78,8 +80,8 @@ namespace FlexiObject.AppClient.Core.Services.Windows
         private async Task<DialogMessageResult> CreateDialogWindow(string iconName, string title, object content, DialogMessageResult dialogButtons = DialogMessageResult.None, DialogProperties props = default)
         {
             _logger.Info("Creating dialog window");
-            var assets = AvaloniaLocator.Current.GetService<IAssetLoader>()!;
-            var bitmap = new Bitmap(assets.Open(new Uri($"avares://FlexiObject.AppClient/Assets/{iconName}")));
+            using var iconStream = AssetLoader.Open(new Uri($"avares://FlexiObject.AppClient/Assets/{iconName}"));
+            using var bitmap = new Bitmap(iconStream);
             var contentView = new DialogMessageViewModel
             {
                 DialogButtons = dialogButtons,
@@ -140,21 +142,54 @@ namespace FlexiObject.AppClient.Core.Services.Windows
         }
 
         /// <inheritdoc/>
-        public Task<string[]> OpenFileDialogAsync(bool allowMultipel = false)
+        public async Task<string[]> OpenFileDialogAsync(bool allowMultipel = false)
         {
-            var ofd = new OpenFileDialog
+            return await Dispatcher.UIThread.InvokeAsync(async () =>
             {
-                AllowMultiple = allowMultipel
-            };
-            return ofd.ShowAsync(_windowService.Current);
+                var files = await GetDialogOwner().StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+                {
+                    AllowMultiple = allowMultipel
+                });
+                try
+                {
+                    return files.Select(file => file.TryGetLocalPath()).Where(path => path != null).ToArray();
+                }
+                finally
+                {
+                    foreach (var file in files)
+                        file.Dispose();
+                }
+            });
         }
 
         /// <inheritdoc/>
         public async Task<string> OpenFolderDialogAsync()
         {
-            var ofd = new OpenFolderDialog();
-            await ofd.ShowAsync(((IClassicDesktopStyleApplicationLifetime)Application.Current.ApplicationLifetime).MainWindow);
-            return ofd.Directory;
+            return await Dispatcher.UIThread.InvokeAsync(async () =>
+            {
+                var folders = await GetDialogOwner().StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                {
+                    AllowMultiple = false
+                });
+                try
+                {
+                    return folders.FirstOrDefault()?.TryGetLocalPath();
+                }
+                finally
+                {
+                    foreach (var folder in folders)
+                        folder.Dispose();
+                }
+            });
+        }
+
+        private Window GetDialogOwner()
+        {
+            return _windowService.Current
+                ?? (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+                    ? desktop.MainWindow
+                    : null)
+                ?? throw new InvalidOperationException("A window is required to open a file or folder picker.");
         }
 
         /// <inheritdoc/>

@@ -20,6 +20,16 @@ namespace FlexiObject.Core.Config.SettingsStore
 
     public class JsonSettingsStore : IJsonSettingsStore
     {
+        private readonly IApplicationPaths _paths;
+
+        public JsonSettingsStore() : this(new ApplicationPaths()) { }
+
+        [Ninject.Inject]
+        public JsonSettingsStore(IApplicationPaths paths)
+        {
+            _paths = paths ?? throw new ArgumentNullException(nameof(paths));
+        }
+
         public T Load<T>()
         {
             var type = typeof(T);
@@ -87,9 +97,9 @@ namespace FlexiObject.Core.Config.SettingsStore
             return jsonFileName;
         }
 
-        private static string GetSettingsFolderPath(Type type)
+        private string GetSettingsFolderPath(Type type)
         {
-            string path = PathConfigs.GetCommongDataDirectory();
+            string path = _paths.CommonDataDirectory;
             Attribute[] attrs = Attribute.GetCustomAttributes(type);
             foreach (var attr in attrs)
             {

@@ -1,35 +1,25 @@
-using FlexiObject.DbProvider;
-
 using System;
-
+using FlexiObject.DbProvider;
+using Microsoft.Data.Sqlite;
 using Xunit;
 
-namespace FlexiObject.Tests.DbProvider
-{
-    public class InitiateDb
-    {
-        private readonly AppDbSettings _settings = new() { DbType = DbTypes.SqlLight, ServerName = "localhost", DatabaseName = "TestDb" };
+namespace FlexiObject.Tests.DbProvider;
 
-        public InitiateDb()
-        {
-            SqlManager.RegisterManager(_settings);
-        }
-        [Fact(Skip = "Manual")]
-        public void OpenConnection()
-        {
-            using ISqlConnectionItem connection = SqlManager.Register(Guid.NewGuid());
-            connection.BeginTransaction();
-            var ctx = connection.Context;
-            ctx.ObjectDef.Add(new FlexiObject.DbProvider.Entities.ObjectDef
-            {
-                Id = 1,
-                Created = DateTime.Now,
-                FolderId = 0,
-                UserDeletedById = 0
-            });
-            ctx.SaveChanges();
-            connection.CommitTransaction();
-            connection.Close();
-        }
+public class InitiateDb
+{
+    [Fact]
+    public void OpenConnectionUsesExplicitInMemoryFactory()
+    {
+        using var sqlite = new SqliteConnection("Data Source=:memory:");
+        sqlite.Open();
+        using var item = SqlManager.Register(Guid.NewGuid(), () => new AppDbContext(sqlite));
+        item.BeginTransaction();
+        using var command = sqlite.CreateCommand();
+        command.CommandText = "CREATE TABLE IsolatedProbe (Id INTEGER PRIMARY KEY)";
+        command.ExecuteNonQuery();
+        item.CommitTransaction();
+        using var check = sqlite.CreateCommand();
+        check.CommandText = "SELECT count(*) FROM sqlite_master WHERE name = 'IsolatedProbe'";
+        Assert.Equal(1L, check.ExecuteScalar());
     }
 }

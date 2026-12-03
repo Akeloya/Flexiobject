@@ -56,15 +56,15 @@ namespace FlexiObject.AppClient.Core.Services.Windows
             return CreateDefault(view);
         }
 
-        private void WndGotFocus(object sender, Avalonia.Input.GotFocusEventArgs e)
+        private void WndGotFocus(object sender, Avalonia.Input.FocusChangedEventArgs e)
         {
             _current = (Window)sender;
         }
 
         public Window CreateDialog(object model, DialogProperties properties = default)
         {
-            return TaskHelper.RunSync(() =>
-                Dispatcher.UIThread.InvokeAsync(() =>
+            return TaskHelper.RunSync(async () =>
+                await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     var wnd = new DefaultWindow
                     {

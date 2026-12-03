@@ -1,5 +1,8 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+#if DEBUG
+using Avalonia;
+#endif
 
 using FlexiObject.Core.Config;
 using FlexiObject.Core.Wizard;
@@ -25,6 +28,9 @@ namespace FlexiObject.AppClient
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
+#if DEBUG
+            this.AttachDeveloperTools();
+#endif
         }
 
         public override void OnFrameworkInitializationCompleted()

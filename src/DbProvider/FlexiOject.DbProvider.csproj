@@ -31,6 +31,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\Core\FlexiObject.Core.csproj" />
+    <EmbeddedResource Include="Migrations\SqlServer\InitialSchema.sql" LogicalName="FlexiObject.DbProvider.Migrations.SqlServer.InitialSchema.sql" />
   </ItemGroup>
   
 

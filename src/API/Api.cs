@@ -1,13 +1,12 @@
-﻿using FlexiObject.API.Settings;
+using FlexiObject.API.Settings;
+using FlexiObject.Core.Config.SettingsStore;
 using FlexiObject.Core.Interfaces;
-
-using FlexiOject.DbProvider;
-
-using Microsoft.EntityFrameworkCore;
-
+using FlexiObject.Core.Utilities;
+using FlexiObject.DbProvider;
 using Ninject;
-
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace FlexiObject.API
 {
@@ -15,47 +14,22 @@ namespace FlexiObject.API
     {
         private readonly IKernel kernel = new StandardKernel();
         private readonly bool _standalone;
-        public Api(bool standalone = false)
+
+        public Api(bool standalone = false, IJsonSettingsStore settingsStore = null, IDatabaseMigrator migrator = null)
         {
             _standalone = standalone;
-            var bindings = new ApiBindings(standalone);
-            kernel.Load(bindings);
+            kernel.Load(new ApiBindings(standalone, settingsStore, migrator));
         }
 
-        public IApplication Create()
-        {
-            if(_standalone)
-            {
-                var contextFactory = kernel.Get<DbContextFactory>();
-                var context = contextFactory.Create();
+        public IApplication Create() => TaskHelper.RunSync(() => CreateAsync());
 
-            
-                var result = context.Database.EnsureCreated();
-                if(!result)
-                {
-                    //TODO: убедиться что к БД есть подключение, она создана
-                    if(context.Database.IsInMemory())
-                    {
-                        context.AppUsers.Add(new DbProvider.Entities.AppUser
-                        {
-                            LoginMode = Core.Enumes.FlexiUserAuthTypes.Internal,
-                            LoginName = Environment.UserName,
-                            Password = Environment.UserName,
-                            DisplayName = Environment.UserName,
-                            IsActive = true,
-                            IsGroup = false,
-                            IsAdministrator = true,
-                        });
-                        context.SaveChanges();
-                    }                    
-                }
-            }
+        public async Task<IApplication> CreateAsync(CancellationToken cancellationToken = default)
+        {
+            if (_standalone)
+                await kernel.Get<IDatabaseMigrator>().MigrateAsync(cancellationToken).ConfigureAwait(false);
             return kernel.Get<IApplication>();
         }
 
-        public void Dispose()
-        {
-            kernel.Dispose();
-        }
+        public void Dispose() => kernel.Dispose();
     }
 }

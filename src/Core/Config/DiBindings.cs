@@ -17,6 +17,7 @@ namespace FlexiObject.Core.Config
         {
             Bind<IContainer>().To<Container>().InSingletonScope();
             Bind<LoggerFactory>().ToSelf().InSingletonScope();
+            Bind<IApplicationPaths>().To<ApplicationPaths>().InSingletonScope();
             Bind<IJsonSettingsStore>().To<JsonSettingsStore>();
             Bind<ILogger>().ToMethod((context) =>
             {

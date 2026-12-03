@@ -2,6 +2,7 @@
 using FlexiObject.Core.Logging;
 using FlexiObject.Core.Wizard;
 using FlexiObject.DbProvider;
+using Microsoft.EntityFrameworkCore;
 
 using System;
 using System.Collections.Generic;
@@ -11,12 +12,14 @@ namespace FlexiObject.API.Setup
 {
     public class SetupEmptyDatabaseWizardStep : IWizardStep
     {
-        private readonly AppDbContextFactory _appDbContextFactory;
+        private readonly IAppDbContextFactory _appDbContextFactory;
+        private readonly IDatabaseMigrator _migrator;
         private readonly ILogger _logger;
         private readonly LoggerFactory _loggerFactory;
-        public SetupEmptyDatabaseWizardStep(AppDbContextFactory dbContextFactory, LoggerFactory loggerFactory)
+        public SetupEmptyDatabaseWizardStep(IAppDbContextFactory dbContextFactory, LoggerFactory loggerFactory, IDatabaseMigrator migrator)
         {
             _appDbContextFactory = dbContextFactory;
+            _migrator = migrator;
             _loggerFactory = loggerFactory;
             _logger = loggerFactory.Create<SetupEmptyDatabaseWizardStep>();
         }
@@ -27,7 +30,8 @@ namespace FlexiObject.API.Setup
         public Delegate OnProgressChanged;
         public async Task SetupAsync()
         {
-            var dbContext = _appDbContextFactory.CreateDbContext();
+            await _migrator.MigrateAsync();
+            await using var dbContext = _appDbContextFactory.Create();
 
             var steps = new List<IWizardStep>()
             {
@@ -36,11 +40,12 @@ namespace FlexiObject.API.Setup
             };
             //TODO: add building empty database for any saved schema to create different examples for users
             
-            var dbCreated = await dbContext.Database.EnsureCreatedAsync();
             await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
             try
             {
+                if (await dbContext.ObjectFolders.AnyAsync() || await dbContext.AppUsers.AnyAsync())
+                    throw new InvalidOperationException("Initial data can only be added to an empty database.");
                 var wizardExecutor = new WizardExecutor(steps,_loggerFactory);
                 await wizardExecutor.SetupAsync();
 

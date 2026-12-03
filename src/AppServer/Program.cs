@@ -12,13 +12,14 @@ using FlexiOject.DbProvider;
 using Ninject;
 
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace FlexiObject.AppServer
 {
     public class Program
     {
         private static readonly IKernel Kernel = new StandardKernel();
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var bindings = new ServerBindings();
             Kernel.Load(bindings);
@@ -30,7 +31,7 @@ namespace FlexiObject.AppServer
             try
             {
                 using var cts = new CancellationTokenSource();
-                server.Start(cts.Token);
+                await server.StartAsync(cts.Token);
 
                 var consoleWorker = Kernel.Get<ConsoleWorker>();
                 consoleWorker.Execute(cts.Token, cts.Cancel);
@@ -58,6 +59,10 @@ namespace FlexiObject.AppServer
         public override void Load()
         {
             base.Load();
+
+            Bind<DbContextFactory>().ToMethod(ctx => new DbContextFactory(ctx.Kernel.Get<FlexiObject.Core.Config.SettingsStore.IJsonSettingsStore>())).InSingletonScope();
+            Bind<IAppDbContextFactory>().ToMethod(ctx => ctx.Kernel.Get<DbContextFactory>());
+            Bind<IDatabaseMigrator>().To<DatabaseMigrator>().InSingletonScope();
 
             Rebind<AppDbContext>().ToMethod((ctx)=> ctx.Kernel.Get<DbContextFactory>().Create()).InSingletonScope();
             Bind<ConsoleWorker>().ToSelf();

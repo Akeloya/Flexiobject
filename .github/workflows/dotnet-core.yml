@@ -1,10 +1,14 @@
-name: .NET Core
+name: .NET CI
 
 on:
   push:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 defaults:
   run:
     working-directory: ./src
@@ -15,16 +19,16 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Setup .NET Core
-      uses: actions/setup-dotnet@v1
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 7.0.*
-    - name: Clear
-      run: dotnet nuget locals all --clear        
+        dotnet-version: '11.0.x'
     - name: Install dependencies
-      run: dotnet restore
+      run: dotnet restore FlexiObject.sln
     - name: Build
-      run: dotnet build --configuration Release --no-restore
+      run: dotnet build FlexiObject.sln --configuration Release --no-restore
     - name: Test
-      run: dotnet test --no-restore --verbosity normal
+      env:
+        FLEXIOBJECT_TEST_SQLSERVER: 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
+      run: dotnet test FlexiObject.sln --configuration Release --no-build --no-restore --verbosity normal

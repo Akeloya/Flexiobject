@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 
 using FlexiObject.API.Settings;
 using FlexiObject.AppClient.Core;
@@ -103,7 +103,7 @@ namespace FlexiObject.AppClient.UI.ViewModels.Connection
             {
                 try
                 {
-                    var app = ApiFactory.GetOrCreateApi().Create();
+                    var app = await ApiFactory.GetOrCreateApi().CreateAsync();
                     if (SelectedConnection.IsStandalone)
                     {
                         var session = app.OpenSession("localhost", 9696, LoginName, Password);

@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Markup.Xaml;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 
 using FlexiObject.AppClient.Core;
 
@@ -22,10 +22,7 @@ namespace FlexiObject.AppClient.UI.Views
         public DefaultWindow()
         {
             InitializeComponent();
-#if DEBUG
-            this.AttachDevTools();
-#endif
-            this.WhenActivated((disposables) =>
+            this.WhenActivated((Action<IDisposable> dispose) =>
             {
                 if (ViewModel == null)
                     return;

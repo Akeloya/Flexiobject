@@ -1,4 +1,4 @@
-﻿using FlexiObject.Core.Config;
+using FlexiObject.Core.Config;
 using FlexiObject.Core.Config.SettingsStore;
 using FlexiObject.DbProvider;
 
@@ -84,7 +84,7 @@ namespace FlexiObject.API.Settings
         {
             if (!Validate())
                 throw new Core.Exceptions.InvalidOperationException();
-            var jsonSettingsStore = ServiceLocator.Get<JsonSettingsStore>();
+            var jsonSettingsStore = ServiceLocator.Get<IJsonSettingsStore>();
             var settings = await jsonSettingsStore.LoadAsync<ConnectionSettings>();
             Update(settings);
             await jsonSettingsStore.SaveAsync(settings);
@@ -118,6 +118,7 @@ namespace FlexiObject.API.Settings
 
     public class StandaloneSettings : AFlexiConnection, IAppDbSettings
     {
+        public string ConnectionString { get; set; }
         public DbTypes DbType { get; set; }
         public string ServerName { get; set; }
         public string DatabaseName { get; set; }
@@ -146,8 +147,8 @@ namespace FlexiObject.API.Settings
 
     public class FlexiConnectionFactory
     {
-        private readonly JsonSettingsStore _jsonSettingsStore;
-        public FlexiConnectionFactory(JsonSettingsStore jsonSettingsStore)
+        private readonly IJsonSettingsStore _jsonSettingsStore;
+        public FlexiConnectionFactory(IJsonSettingsStore jsonSettingsStore)
         {
             _jsonSettingsStore = jsonSettingsStore;
         }
@@ -182,7 +183,7 @@ namespace FlexiObject.API.Settings
 
         public static async Task RemoveThis(this IFlexiConnection connection)
         {
-            var store = ServiceLocator.Get<JsonSettingsStore>();
+            var store = ServiceLocator.Get<IJsonSettingsStore>();
             var settings = await store.LoadAsync<ConnectionSettings>();
             settings.StandaloneSettings.RemoveAll(p => p.Name == connection.Name);
             settings.ServerSettings.RemoveAll(p => p.Name == connection.Name);
