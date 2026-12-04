@@ -1,10 +1,11 @@
-using System;
-using System.Threading;
 using System.Threading.Tasks;
-using FlexiObject.AppServer.Model;
-using FlexiObject.Core.Config.SettingsStore;
+using FlexiObject.AppServer.Controllers;
+using FlexiObject.AppServer.Services;
 using FlexiObject.Core.Logging;
 using FlexiObject.DbProvider;
+using FlexiObject.TestSupport;
+using FlexiOject.DbProvider;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace FlexiObject.Tests.API;
@@ -12,58 +13,33 @@ namespace FlexiObject.Tests.API;
 public class ServerMigrationTests
 {
     [Fact]
-    public async Task ServerWaitsForMigrationBeforeConfiguringTheListener()
+    public async Task CreateDatabaseRecordsMigrationsAndPreservesDataOnRepeat()
     {
-        var migration = new ControlledMigrator();
-        var settings = new ListenerSettings();
-        var server = new Server(settings, new LoggerFactory(), null, migration);
-        using var cancellation = new CancellationTokenSource();
-        var starting = server.StartAsync(cancellation.Token);
-
-        Assert.False(starting.IsCompleted);
-        Assert.False(settings.Read);
-        Assert.Equal(cancellation.Token, migration.Token);
-        migration.Completion.SetResult();
-        await Assert.ThrowsAsync<ListenerConfigurationReached>(() => starting);
-        Assert.True(settings.Read);
-    }
-
-    [Fact]
-    public async Task FailedMigrationPreventsServerStartup()
-    {
-        var migration = new ControlledMigrator();
-        var settings = new ListenerSettings();
-        var server = new Server(settings, new LoggerFactory(), null, migration);
-        var starting = server.StartAsync(CancellationToken.None);
-        migration.Completion.SetException(new MigrationFailure());
-
-        await Assert.ThrowsAsync<MigrationFailure>(() => starting);
-        Assert.False(settings.Read);
-    }
-
-    private sealed class MigrationFailure : Exception { }
-    private sealed class ListenerConfigurationReached : Exception { }
-    private sealed class ControlledMigrator : IDatabaseMigrator
-    {
-        public TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public CancellationToken Token { get; private set; }
-        public Task MigrateAsync(CancellationToken cancellationToken = default)
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var directory = new TestDirectory();
+        var factory = new DbContextFactory(new AppDbSettings
         {
-            Token = cancellationToken;
-            return Completion.Task;
-        }
-    }
+            DbType = DbTypes.SQLight,
+            ConnectionString = $"Data Source={directory.FilePath("server.db")};Pooling=False"
+        });
+        var migrator = new DatabaseMigrator(factory);
+        var store = directory.CreateSettingsStore();
+        var loggerFactory = new LoggerFactory();
+        var startup = new DatabaseStartup(new ServerDbContextFactory(store), new DatabaseConnectionProbe(), migrator, loggerFactory);
+        var controller = new DefaultController(migrator, store, loggerFactory, startup);
 
-    private sealed class ListenerSettings : IJsonSettingsStore
-    {
-        public bool Read { get; private set; }
-        public T Load<T>()
+        await controller.CreateDatabase();
+        await using (var context = factory.Create())
         {
-            Read = true;
-            throw new ListenerConfigurationReached();
+            Assert.Single(await context.Database.GetAppliedMigrationsAsync(cancellationToken));
+            await context.Database.ExecuteSqlRawAsync("INSERT INTO ObjectTypes (Id, Name) VALUES (41, 'preserved')", cancellationToken);
         }
-        public Task<T> LoadAsync<T>() => throw new NotSupportedException();
-        public void Save<T>(T settings) => throw new NotSupportedException();
-        public Task SaveAsync<T>(T settings) => throw new NotSupportedException();
+
+        await controller.CreateDatabase();
+        await migrator.MigrateAsync(cancellationToken); // The next server startup must also succeed.
+        await using var db = factory.Create();
+        Assert.Equal("preserved", (await db.ObjectFolders.SingleAsync(cancellationToken)).Name);
+        Assert.Single(await db.Database.GetAppliedMigrationsAsync(cancellationToken));
+        Assert.Empty(await db.Database.GetPendingMigrationsAsync(cancellationToken));
     }
 }

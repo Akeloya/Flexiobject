@@ -43,31 +43,18 @@ namespace FlexiObject.Core.Config.SettingsStore
                 Save(result);
                 return result;
             }
-            var text = File.ReadAllText(path);
             try
             {
-                result = JsonSerializer.Deserialize<T>(text, DefaultJsonSerializerOptions.Value);
-                if (result == null)
-                {
-                    File.Delete(path);
-                    result = (T)Activator.CreateInstance(type);
-                    Save(result);
-                }
+                var text = File.ReadAllText(path);
+                return JsonSerializer.Deserialize<T>(text, DefaultJsonSerializerOptions.Value)
+                    ?? throw new JsonException("Settings must not be null.");
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException)
             {
-                var logger = LogManager.GetCurrentClassLogger();
-                logger.Error(ex);
-                try
-                {
-                    Save(result);
-                }
-                catch (Exception ex2)
-                {
-                    logger.Error(ex2);
-                }
+                var error = new SettingsLoadException(type, path, ex);
+                LogManager.GetCurrentClassLogger().Error(error);
+                throw error;
             }
-            return result;
         }
 
         public Task<T> LoadAsync<T>()

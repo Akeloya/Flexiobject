@@ -27,7 +27,7 @@ namespace FlexiObject.DbProvider
         {
             var connection = provider switch
             {
-                DbTypes.SqlLight => "Data Source=flexiobject-design.db",
+                DbTypes.SQLight => "Data Source=flexiobject-design.db",
                 DbTypes.MsSqlServer => "Server=localhost;Database=FlexiObjectDesign;Integrated Security=true;TrustServerCertificate=true",
                 DbTypes.PostgreSql => "Host=localhost;Database=FlexiObjectDesign",
                 _ => throw new NotSupportedException()
@@ -45,7 +45,7 @@ namespace FlexiObject.DbProvider
 
     public sealed class SqliteDesignTimeFactory : IDesignTimeDbContextFactory<SqliteAppDbContext>
     {
-        public SqliteAppDbContext CreateDbContext(string[] args) => new(DesignTimeSettings.Create(DbTypes.SqlLight, args));
+        public SqliteAppDbContext CreateDbContext(string[] args) => new(DesignTimeSettings.Create(DbTypes.SQLight, args));
     }
 
     public sealed class SqlServerDesignTimeFactory : IDesignTimeDbContextFactory<SqlServerAppDbContext>

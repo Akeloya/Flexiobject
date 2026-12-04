@@ -11,7 +11,7 @@ namespace FlexiObject.Core.Config
             Converters =
             {
                 new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, false)
-            }
+            }        
         };
     }
 }

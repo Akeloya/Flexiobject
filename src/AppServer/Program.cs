@@ -3,6 +3,7 @@ using FlexiObject.AppServer.Controllers;
 using FlexiObject.AppServer.Model;
 using FlexiObject.AppServer.Repositories;
 using FlexiObject.AppServer.Settings;
+using FlexiObject.AppServer.Services;
 using FlexiObject.Core.Logging;
 using FlexiObject.Core.Repository;
 using FlexiObject.DbProvider;
@@ -13,6 +14,7 @@ using Ninject;
 
 using System.Threading;
 using System.Threading.Tasks;
+using System;
 
 namespace FlexiObject.AppServer
 {
@@ -26,22 +28,25 @@ namespace FlexiObject.AppServer
 
             var logSetuper = Kernel.Get<AlogSetuper>();
             logSetuper.Setup();
-            var server = Kernel.Get<Server>();
-
             try
             {
                 using var cts = new CancellationTokenSource();
+                await using var server = Kernel.Get<Server>();
                 await server.StartAsync(cts.Token);
 
                 var consoleWorker = Kernel.Get<ConsoleWorker>();
                 consoleWorker.Execute(cts.Token, cts.Cancel);
 
                 var logger = Kernel.Get<ILogger>();
-                while (!cts.Token.IsCancellationRequested)
+                try
                 {
-                    Thread.Sleep(60000);
-                    logger.Info("Server is alive");
+                    while (!cts.Token.IsCancellationRequested)
+                    {
+                        await Task.Delay(TimeSpan.FromMinutes(1), cts.Token);
+                        logger.Info("Server is alive");
+                    }
                 }
+                catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
             }
             finally
             {
@@ -60,9 +65,12 @@ namespace FlexiObject.AppServer
         {
             base.Load();
 
-            Bind<DbContextFactory>().ToMethod(ctx => new DbContextFactory(ctx.Kernel.Get<FlexiObject.Core.Config.SettingsStore.IJsonSettingsStore>())).InSingletonScope();
+            Bind<ServerDbContextFactory>().ToSelf().InSingletonScope();
+            Bind<DbContextFactory>().ToMethod(ctx => ctx.Kernel.Get<ServerDbContextFactory>());
             Bind<IAppDbContextFactory>().ToMethod(ctx => ctx.Kernel.Get<DbContextFactory>());
             Bind<IDatabaseMigrator>().To<DatabaseMigrator>().InSingletonScope();
+            Bind<IDatabaseConnectionProbe>().To<DatabaseConnectionProbe>().InSingletonScope();
+            Bind<DatabaseStartup>().ToSelf().InSingletonScope();
 
             Rebind<AppDbContext>().ToMethod((ctx)=> ctx.Kernel.Get<DbContextFactory>().Create()).InSingletonScope();
             Bind<ConsoleWorker>().ToSelf();

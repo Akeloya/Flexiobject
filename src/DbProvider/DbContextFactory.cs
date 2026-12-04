@@ -22,7 +22,7 @@ namespace FlexiOject.DbProvider
         {
             return settings.DbType switch
             {
-                DbTypes.SqlLight => new SqliteAppDbContext(settings),
+                DbTypes.SQLight => new SqliteAppDbContext(settings),
                 DbTypes.MsSqlServer => new SqlServerAppDbContext(settings),
                 DbTypes.PostgreSql => new PostgreSqlAppDbContext(settings),
                 _ => new AppDbContext(settings)

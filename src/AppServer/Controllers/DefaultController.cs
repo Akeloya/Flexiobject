@@ -4,35 +4,55 @@ using FlexiObject.Core.Config.SettingsStore;
 using FlexiObject.Core.Logging;
 using FlexiObject.Core.Transport.DataContracts;
 using FlexiObject.DbProvider;
-
-using Microsoft.EntityFrameworkCore;
+using FlexiObject.AppServer.Services;
 
 using System;
-using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 namespace FlexiObject.AppServer.Controllers
 {
     internal class DefaultController : WebApiController
     {
-        private readonly AppDbContext _context;
-        private readonly JsonSettingsStore _jsonSettingsStore;
+        private readonly IDatabaseMigrator _migrator;
+        private readonly IJsonSettingsStore _jsonSettingsStore;
         private readonly ILogger _logger;
-        public DefaultController(AppDbContext context, JsonSettingsStore jsonSettingsStore, LoggerFactory loggerFactory)
+        private readonly DatabaseStartup _startup;
+        public DefaultController(IDatabaseMigrator migrator, IJsonSettingsStore jsonSettingsStore, LoggerFactory loggerFactory,
+            DatabaseStartup startup)
         {
-            _context = context;
+            _migrator = migrator;
             _jsonSettingsStore = jsonSettingsStore;
             _logger = loggerFactory.Create<DefaultController>();
+            _startup = startup;
         }
         [Route(EmbedIO.HttpVerbs.Get, "/ping")]
         public Task<PingDataContract> Ping()
         {
+            var assembly = typeof(DefaultController).Assembly;
+
             return Task.FromResult(new PingDataContract
             {
-                DateTime = DateTime.Now,
-                ServerInfo = "test server info",
-                Version = "some version"
+                DateTime = DateTime.UtcNow,
+                ServerInfo = $"{assembly.GetName().Name}; Host: {Environment.MachineName}; " +
+                    $"OS: {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture}); " +
+                    $"Runtime: {RuntimeInformation.FrameworkDescription}; " +
+                    $"Process architecture: {RuntimeInformation.ProcessArchitecture}; " +
+                    $"Processors: {Environment.ProcessorCount}",
+                Version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                    ?? assembly.GetName().Version?.ToString()
+                    ?? "unknown",
+                Status = _startup.Status
             });
+        }
+
+        [Route(EmbedIO.HttpVerbs.Get, "/ready")]
+        public ServerStatusDataContract Ready()
+        {
+            var status = _startup.Status;
+            HttpContext.Response.StatusCode = status.IsReady ? 200 : 503;
+            return status;
         }
 
         [Route(EmbedIO.HttpVerbs.Post, "/createdb")]
@@ -40,16 +60,8 @@ namespace FlexiObject.AppServer.Controllers
         {
             try
             {
-                var deleted = await _context.Database.EnsureDeletedAsync();
-                _logger.Trace($"Deletion result: {deleted}, run migration");
-                var created = await _context.Database.EnsureCreatedAsync();
-                _logger.Trace($"Creation result: {created}, run migration");
-                var migrations = _context.Database.GetPendingMigrations();
-                _logger.Trace($"Pending migrations count: {migrations.Count()}");
-                /*var sql = _context.Database.GenerateCreateScript();
-                _logger.Debug(sql);
-                if(migrations.Any())
-                    await _context.Database.MigrateAsync();*/
+                await _migrator.MigrateAsync();
+                _logger.Trace("Database migrations applied");
             }
             catch (Exception ex)
             {

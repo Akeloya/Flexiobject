@@ -16,7 +16,7 @@ namespace FlexiObject.DbProvider
     {
         public AppDbContext CreateDbContext(params string[] args)
         {
-            return new AppDbContext(DesignTimeSettings.Create(DbTypes.SqlLight, args));
+            return new AppDbContext(DesignTimeSettings.Create(DbTypes.SQLight, args));
         }
     }
     public partial class AppDbContext : DbContext
@@ -38,7 +38,7 @@ namespace FlexiObject.DbProvider
             {
                 Microsoft.Data.SqlClient.SqlConnection => DbTypes.MsSqlServer,
                 Npgsql.NpgsqlConnection => DbTypes.PostgreSql,
-                SqliteConnection => DbTypes.SqlLight,
+                SqliteConnection => DbTypes.SQLight,
                 _ => throw new System.NotSupportedException(connection.GetType().FullName)
             }};
         }
@@ -98,7 +98,7 @@ namespace FlexiObject.DbProvider
                 {
                     case DbTypes.MsSqlServer: optionsBuilder.UseSqlServer(_settings.ConnectionString); return;
                     case DbTypes.PostgreSql: optionsBuilder.UseNpgsql(_settings.ConnectionString); return;
-                    case DbTypes.SqlLight: optionsBuilder.UseSqlite(_settings.ConnectionString); return;
+                    case DbTypes.SQLight: optionsBuilder.UseSqlite(_settings.ConnectionString); return;
                 }
             }
             if (_connection != null)
@@ -118,9 +118,7 @@ namespace FlexiObject.DbProvider
                         Username = _settings.UserName, Password = _settings.UserPassword
                     }.ConnectionString);
                     break;
-                case DbTypes.Oracle:
-                    throw new System.NotSupportedException("Oracle is not supported.");
-                case DbTypes.SqlLight:
+                case DbTypes.SQLight:
                     SqlLigntBuidlString(optionsBuilder);
                     break;
                 case DbTypes.Memory:
@@ -148,7 +146,7 @@ namespace FlexiObject.DbProvider
         {
             switch (_settings.DbType)
             {
-                case DbTypes.SqlLight:
+                case DbTypes.SQLight:
                     optionsBuilder.UseSqlite(_connection);
                     break;
                 case DbTypes.MsSqlServer:
@@ -156,10 +154,7 @@ namespace FlexiObject.DbProvider
                     break;
                 case DbTypes.PostgreSql:
                     optionsBuilder.UseNpgsql(_connection);
-                    break;
-                case DbTypes.Oracle:
-
-                    break;
+                    break;                
                 default:
                     optionsBuilder.UseInMemoryDatabase("AppDbTest");
                     break;

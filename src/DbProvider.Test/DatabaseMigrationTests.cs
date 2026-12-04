@@ -18,7 +18,7 @@ public class DatabaseMigrationTests
         using var directory = new TestDirectory();
         var factory = new DbContextFactory(new AppDbSettings
         {
-            DbType = DbTypes.SqlLight,
+            DbType = DbTypes.SQLight,
             ConnectionString = $"Data Source={directory.FilePath("migration.db")};Pooling=False"
         });
         var migrator = new DatabaseMigrator(factory);
@@ -36,7 +36,7 @@ public class DatabaseMigrationTests
     }
 
     [Theory]
-    [InlineData(DbTypes.SqlLight, "Data Source=:memory:")]
+    [InlineData(DbTypes.SQLight, "Data Source=:memory:")]
     [InlineData(DbTypes.MsSqlServer, "Server=localhost;Database=DesignOnly;Integrated Security=True")]
     [InlineData(DbTypes.PostgreSql, "Host=localhost;Database=DesignOnly")]
     public void EachProviderHasItsOwnCompleteMigrationAndMatchingSnapshot(DbTypes provider, string connection)

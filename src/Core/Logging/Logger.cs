@@ -25,7 +25,7 @@ namespace FlexiObject.Core.Logging
 
         public void Error(Exception ex, string msg = null)
         {
-            _logger.Error(msg, ex, null);
+            _logger.Error(ex, msg);
         }
 
         public void Info(string msg)

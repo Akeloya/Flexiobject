@@ -18,7 +18,7 @@ public class SetupEmptyDatabaseWizardStepTests
         using var directory = new TestDirectory();
         var factory = new DbContextFactory(new AppDbSettings
         {
-            DbType = DbTypes.SqlLight,
+            DbType = DbTypes.SQLight,
             ConnectionString = $"Data Source={directory.FilePath("setup.db")};Pooling=False"
         });
         var step = new SetupEmptyDatabaseWizardStep(factory, new LoggerFactory(), new DatabaseMigrator(factory));

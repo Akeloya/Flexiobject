@@ -65,7 +65,7 @@ public class InitiateDb
 
     [Theory]
     [InlineData(DbTypes.Memory)]
-    [InlineData(DbTypes.SqlLight)]
+    [InlineData(DbTypes.SQLight)]
     [InlineData(DbTypes.MsSqlServer)]
     [InlineData(DbTypes.PostgreSql)]
     public void ModelBuilds(DbTypes provider)

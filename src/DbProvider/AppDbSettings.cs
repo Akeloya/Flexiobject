@@ -14,7 +14,7 @@ namespace FlexiObject.DbProvider
     [JsonSettingSubFolder("Settings")]
     public class AppDbSettings : AJsonSettings, IAppDbSettings
     {
-        public DbTypes DbType { get; set; } = DbTypes.SqlLight;
+        public DbTypes DbType { get; set; } = DbTypes.SQLight;
         public string ServerName { get; set; } = "localhost";
         public string DatabaseName { get; set; } = "FlexiObjectDatabase";
         public string UserName { get; set; } = "FlexiObject_User";
@@ -24,13 +24,9 @@ namespace FlexiObject.DbProvider
 
     public enum DbTypes
     {
-        Files,
         Memory,
-        MsJet,
         MsSqlServer,
-        MySql,
-        Oracle,
         PostgreSql,
-        SqlLight
+        SQLight
     }
 }
