@@ -6,13 +6,14 @@ using System.Threading.Tasks;
 
 namespace FlexiObject.AppClient.UI.ViewModels
 {
-    public class MainWindowViewModel : ViewModelBase
+    public partial class MainWindowViewModel : ViewModelBase
     {
         private readonly INavigationService _navigation;
         public static MainWindowViewModel Create => new(null);
         public MainWindowViewModel(INavigationService navigation)
         {
             _navigation = navigation;
+            InitializeAdministration();
             StartTimer();
         }
         protected override void OnTimerTick()

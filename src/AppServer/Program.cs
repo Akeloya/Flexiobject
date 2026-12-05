@@ -20,9 +20,11 @@ namespace FlexiObject.AppServer
 {
     public class Program
     {
-        private static readonly IKernel Kernel = new StandardKernel();
-        public static async Task Main(string[] args)
+        public static Task<int> Main(string[] args) => Commands.ServerCommands.RunAsync(args, RunServerAsync);
+
+        private static async Task RunServerAsync(CancellationToken cancellationToken)
         {
+            using var Kernel = new StandardKernel();
             var bindings = new ServerBindings();
             Kernel.Load(bindings);
 
@@ -30,7 +32,7 @@ namespace FlexiObject.AppServer
             logSetuper.Setup();
             try
             {
-                using var cts = new CancellationTokenSource();
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 await using var server = Kernel.Get<Server>();
                 await server.StartAsync(cts.Token);
 
@@ -71,13 +73,14 @@ namespace FlexiObject.AppServer
             Bind<IDatabaseMigrator>().To<DatabaseMigrator>().InSingletonScope();
             Bind<IDatabaseConnectionProbe>().To<DatabaseConnectionProbe>().InSingletonScope();
             Bind<DatabaseStartup>().ToSelf().InSingletonScope();
+            Bind<SessionRegistry>().ToSelf().InSingletonScope();
 
             Rebind<AppDbContext>().ToMethod((ctx)=> ctx.Kernel.Get<DbContextFactory>().Create()).InSingletonScope();
             Bind<ConsoleWorker>().ToSelf();
             Rebind<AlogSetuper>().To<ServerLogSetup>().InSingletonScope();
 
             Bind<DefaultController>().ToSelf().InSingletonScope();
-            Bind<AppController>().ToSelf().InSingletonScope();
+            Bind<AppController>().ToSelf();
         }
     }
 }

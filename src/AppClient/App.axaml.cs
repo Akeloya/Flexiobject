@@ -10,6 +10,7 @@ using FlexiObject.Core.Wizard;
 using PropertyChanged;
 
 using System.Threading.Tasks;
+using Avalonia.Threading;
 
 using Application = Avalonia.Application;
 
@@ -23,6 +24,7 @@ namespace FlexiObject.AppClient
         public App(IContainer container)
         {
             _container = container;
+            Core.AppServices.Container = container;
             DataTemplates.Add(new ViewLocator(container));
         }
         public override void Initialize()
@@ -37,6 +39,7 @@ namespace FlexiObject.AppClient
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
+                desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
                 desktop.Startup += DesktopStartup;
                 desktop.Exit += DesktopExit;
                 desktop.ShutdownRequested += DesktopShutdownRequested;
@@ -48,15 +51,22 @@ namespace FlexiObject.AppClient
                 return;
 
             var wizardExecutor = _container.Get<IWizardExecutor>();
-            Task.Run(async () =>
+            Dispatcher.UIThread.Post(async () =>
             {
                 try
                 {
                     await wizardExecutor.SetupAsync();
+                    if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
+                    {
+                        if (lifetime.MainWindow == null) lifetime.Shutdown();
+                        else lifetime.ShutdownMode = Avalonia.Controls.ShutdownMode.OnMainWindowClose;
+                    }
                 }
-                catch
+                catch (System.Exception error)
                 {
-                    ((IClassicDesktopStyleApplicationLifetime)Current.ApplicationLifetime).Shutdown();
+                    _container.Get<FlexiObject.Core.Logging.LoggerFactory>().Create<App>().Error(error);
+                    if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
+                        lifetime.Shutdown();
                 }
             });
         }

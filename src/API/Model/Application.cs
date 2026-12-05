@@ -71,7 +71,7 @@ namespace FlexiObject.API.Model
             return result;
         }
 
-        [ThreadStatic]private static ISession _activeSession;
+        private ISession _activeSession;
         public ISession ActiveSession => _activeSession;
         public ISession OpenSession(string hostName, int port, string userName = null, string password = null)
         {

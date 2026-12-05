@@ -15,8 +15,8 @@ namespace FlexiObject.AppClient.Core
         {
             if(Design.IsDesignMode)
                 return;
-            DialogService = ServiceLocator.Get<IDialogService>();
-            ApiFactory = ServiceLocator.Get<ApiFactory>();
+            DialogService = AppServices.Get<IDialogService>();
+            ApiFactory = AppServices.Get<ApiFactory>();
             _dispatcherTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) =>
             {
                 OnTimerTick();

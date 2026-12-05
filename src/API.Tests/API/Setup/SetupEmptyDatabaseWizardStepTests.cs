@@ -25,7 +25,7 @@ public class SetupEmptyDatabaseWizardStepTests
         await step.SetupAsync();
         await using var context = factory.Create();
         Assert.Equal(3, await context.ObjectFolders.CountAsync());
-        Assert.Equal(new[] { "FlexiAdmin", "FlexiUser" }, await context.AppUsers.OrderBy(x => x.LoginName).Select(x => x.LoginName).ToArrayAsync());
+        Assert.Equal(new[] { "Administrator", "Administrators" }, await context.AppUsers.OrderBy(x => x.DisplayName).Select(x => x.DisplayName).ToArrayAsync());
         Assert.NotEmpty(await context.Database.GetAppliedMigrationsAsync());
     }
 }

@@ -8,6 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:res="using:FlexiObject.AppClient.Properties"
     xmlns:vm="using:FlexiObject.AppClient.UI.ViewModels"
+    xmlns:views="using:FlexiObject.AppClient.UI.Views"
     d:DataContext="{x:Static vm:MainWindowViewModel.Create}"
     d:DesignHeight="450"
     d:DesignWidth="800"
@@ -107,12 +108,12 @@
                 </MenuItem>
             </MenuItem>
         </Menu>
-        <ContentPresenter Grid.Row="2" Content="{Binding DockContent}" />
+        <views:AdministrationView Grid.Row="1" IsVisible="{Binding CanAdminister}" />
         <WrapPanel Grid.Row="2" Classes="statusbar">
             <UniformGrid Columns="3" Rows="1">
                 <TextBlock Text="{Binding CurrentTime}" />
                 <TextBlock Text="{Binding OsVersion}" />
-                <TextBlock Text="here will be data" />
+                <TextBlock Text="{Binding CurrentUserName}" />
             </UniformGrid>
         </WrapPanel>
     </Grid>

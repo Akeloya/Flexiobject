@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <PackageReference Include="EmbedIO" />
+    <PackageReference Include="System.CommandLine" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

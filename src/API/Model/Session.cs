@@ -3,13 +3,27 @@ using FlexiObject.Core.Repository.Database;
 
 using System;
 using System.Text.Json.Serialization;
+using FlexiObject.API.Repositories;
+using FlexiObject.Core.Transport.DataContracts;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace FlexiObject.API.Model
 {
-    public class Session : AppBase, ISession
+    public class Session : AppBase, ISession, IAdministrationSession
     {
         private readonly IUserRepository _userDbRepository;
         private readonly ICustomObjectRepository _customObjectRepository;
+        private readonly IAdministrationSession _administration;
+        private readonly Action _logoff;
+        private bool _closed;
+        public Session(Application app, AccountDataContract user, IAdministrationSession administration, Action logoff = null) : base(app, app)
+        {
+            _administration = administration;
+            _logoff = logoff;
+            _userDbRepository = new AdministrationUserRepository(app, administration);
+            ActiveUser = new User(app, this, _userDbRepository, null, AdministrationUserRepository.Entity(user));
+        }
         public Session(Application app, IUserRepository userDbRepo, ICustomObjectRepository customObjectRepository): base(app, app)
         {
             _userDbRepository = userDbRepo;
@@ -17,9 +31,9 @@ namespace FlexiObject.API.Model
         }
         public ICustomFolders RequestFolders => throw new NotImplementedException();
         public IActiveSessions ActiveSessions { get; }
-        public string Username => throw new NotImplementedException();
+        public string Username => ActiveUser?.LoginName;
         public IPictures Pictures => throw new NotImplementedException();
-        public IUser ActiveUser => throw new NotImplementedException();
+        public IUser ActiveUser { get; }
         public IGroups Groups => new Groups(Application, this, _userDbRepository);
         public IUsers Users => new Users(Application, this, _userDbRepository, _customObjectRepository);
         public IScheduledTasks ScheduledTasks => throw new NotImplementedException();
@@ -91,8 +105,15 @@ namespace FlexiObject.API.Model
 
         public void Logoff()
         {
-
+            if (_closed) return;
+            _logoff?.Invoke();
+            _closed = true;
         }
+
+        private IAdministrationSession Administration => !_closed ? _administration ?? throw new NotSupportedException() : throw new InvalidOperationException("Сессия закрыта.");
+        public Task<AdministrationDataContract> GetAdministrationAsync(CancellationToken token = default) => Administration.GetAdministrationAsync(token);
+        public Task<AccountDataContract> CreateAccountAsync(CreateAccountRequest request, CancellationToken token = default) => Administration.CreateAccountAsync(request, token);
+        public Task<FolderDataContract> CreateFolderAsync(CreateFolderRequest request, CancellationToken token = default) => Administration.CreateFolderAsync(request, token);
 
         public void NotifyUser(object reciever, string message, ICustomObject linkedRequest)
         {

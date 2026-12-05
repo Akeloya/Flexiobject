@@ -55,7 +55,7 @@
                     <TextBox Classes="Info" Text="{Binding LoginName}" />
 
                     <TextBlock Classes="Info" Text="Password" />
-                    <TextBox Classes="Info" Text="{Binding Password}" />
+                    <TextBox Classes="Info" Text="{Binding Password}" PasswordChar="●" />
 
                     <TextBlock Classes="Info" Text="Connection" />
 

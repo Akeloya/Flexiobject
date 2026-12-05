@@ -116,12 +116,17 @@ namespace FlexiObject.AppClient.Core.Services.Windows
                 {
                     if (desktop.MainWindow == null)
                     {
-                        desktop.MainWindow = _container.Get<IWindowService>().CreateDefault<MainWindowViewModel>();
-                        return;
+                        desktop.MainWindow = CreateDefault(view);
                     }
-
-                    desktop.MainWindow.DataContext = view;
-                    desktop.MainWindow.Content = _viewLocator.Build(view);
+                    else
+                    {
+                        desktop.MainWindow.DataContext = view;
+                        desktop.MainWindow.Content = _viewLocator.Build(view);
+                    }
+                    desktop.MainWindow.WindowState = WindowState.Normal;
+                    desktop.MainWindow.Width = 1100;
+                    desktop.MainWindow.Height = 720;
+                    desktop.MainWindow.Show();
                 });
             }
         }

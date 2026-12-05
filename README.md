@@ -6,7 +6,7 @@ Application for creating and using freely customizable configuration of data, fo
 
 | Language | Platform      | Application GUI |
 |:--------:|:-------------:|:---------------:|
-|   C#     | .Net Core 7   | Avalonia app    |
+|   C#     | .Net Core 11   | Avalonia app    |
 
 ## Development
 
@@ -50,6 +50,117 @@ To describe the subject area, the user is offered a basic set of objects:
 
 The current stage of the project is porting from the .Net Framework to .Net Core to be able to build an application for Linux.
 
+### First run
+
+The following example runs AppServer and AppClient locally on Windows with SQLite.
+No separate database server is required. Install .NET SDK 11 and run the PowerShell
+commands from the repository root.
+
+#### 1. Restore dependencies and build
+
+```powershell
+dotnet restore src/FlexiObject.sln
+dotnet build src/FlexiObject.sln --no-restore
+```
+
+#### 2. Initialize the database
+
+Create a directory for the database file and run `init-db`:
+
+```powershell
+$dataDir = Join-Path $PWD "local-artifacts/first-run"
+New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
+$dbPath = Join-Path $dataDir "flexi.db"
+$connectionString = "Data Source=$dbPath"
+
+dotnet run --project src/AppServer/FlexiObject.AppServer.csproj --no-launch-profile -- init-db --provider Sqlite --connection-string "$connectionString"
+```
+
+The command creates the database if it does not exist, the system schema, user and
+group folders, the `Administrators` group, and its `Administrator` user.
+It also supports an existing database with an empty schema.
+
+Without `--admin-password`, the password is `Administrator`. To set a different
+password, append `--admin-password "your-password"` to the initialization command.
+Running initialization again on a populated database reports that the database
+is not empty and leaves the password unchanged.
+
+#### 3. Configure AppServer
+
+`init-db` exits when finished and **does not save the connection in the server
+settings**. Before starting the server, configure the same database in
+`AppDbSettings.json`. In the same PowerShell window, create the settings:
+
+```powershell
+$settingsDir = Join-Path ([Environment]::GetFolderPath("CommonApplicationData")) "FlexiObject/Settings"
+New-Item -ItemType Directory -Path $settingsDir -Force | Out-Null
+
+@{
+    DbType = "sqLight"
+    ConnectionString = $connectionString
+} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $settingsDir "AppDbSettings.json")
+
+@{
+    HostName = "localhost"
+    Port = 5555
+} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $settingsDir "ServerSettings.json")
+```
+
+On Windows, this is usually `%ProgramData%/FlexiObject/Settings`.
+You need write access to this directory. If these files already exist, edit the
+required settings instead of overwriting them with the examples.
+`sqLight` is the string value of the existing `SQLight` database type; do not use
+a numeric value for `DbType`. An absolute SQLite file path ensures that
+initialization and the server use the same database regardless of their working
+directories.
+
+#### 4. Start the server and check readiness
+
+```powershell
+dotnet run --project src/AppServer/FlexiObject.AppServer.csproj --no-launch-profile -- serve
+```
+
+Leave the server running. In another PowerShell window, check its readiness:
+
+```powershell
+Invoke-RestMethod http://localhost:5555/ready
+```
+
+Wait for HTTP 200 and `IsReady = true` before signing in from the client.
+Until startup completes, `/ready` returns HTTP 503.
+`http://localhost:5555/ping` is also available for diagnostics.
+Normal server startup applies migrations, but does not replace the initial data
+setup performed by `init-db`.
+
+#### 5. Start AppClient and sign in
+
+In a separate terminal, run the following from the repository root:
+
+```powershell
+dotnet run --project src/AppClient/FlexiObject.AppClient.csproj --no-launch-profile
+```
+
+In the login window, open connection settings using the gear button and add a
+server connection with any name, `Host = localhost`, and `Port = 5555`.
+Save it and select it from the connection list. Sign in as `Administrator` using
+the password set during initialization, or `Administrator` if no password was
+specified.
+
+After signing in, the main window provides Users, Groups, and Folders tabs for
+creating additional users, groups, and application folders.
+
+#### Other database engines and resetting the database
+
+For SQL Server and PostgreSQL, use `--provider SqlServer` and
+`--provider PostgreSql`, respectively, with the target database connection string.
+Set the corresponding string `DbType` in the server settings to `msSqlServer` or
+`postgreSql`. Examples, database creation permissions, and troubleshooting are
+covered in the [AppServer documentation](src/AppServer/README.md).
+
+To intentionally clear a populated database, use the separate `clear-db` command.
+It requires confirmation and creates a backup by default. Its usage and the
+`--no-backup` option are also described in the AppServer documentation.
+
 ### Object structure
 
 ```bash
@@ -89,6 +200,115 @@ Everyone can help the project, especially for Linux development.
 - Виды отображения объектов в папке (на текущий момент только таблица)
 
 Текущая стадия проекта - портирование с .Net Framework в .Net Core для возможности построения приложения под Linux.
+
+### Первый запуск
+
+Ниже приведён пример локального запуска AppServer и AppClient на Windows с SQLite.
+Отдельная установка СУБД для этого варианта не требуется. Нужен .NET SDK 11;
+команды PowerShell выполняются из корня репозитория.
+
+#### 1. Восстановление зависимостей и сборка
+
+```powershell
+dotnet restore src/FlexiObject.sln
+dotnet build src/FlexiObject.sln --no-restore
+```
+
+#### 2. Инициализация БД
+
+Создайте каталог для файла БД и выполните `init-db`:
+
+```powershell
+$dataDir = Join-Path $PWD "local-artifacts/first-run"
+New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
+$dbPath = Join-Path $dataDir "flexi.db"
+$connectionString = "Data Source=$dbPath"
+
+dotnet run --project src/AppServer/FlexiObject.AppServer.csproj --no-launch-profile -- init-db --provider Sqlite --connection-string "$connectionString"
+```
+
+Команда создаёт отсутствующую БД, системную схему, папки пользователей и групп,
+группу `Administrators` и включённого в неё пользователя `Administrator`.
+Она также поддерживает существующую БД с пустой схемой.
+
+Без параметра `--admin-password` пароль пользователя — `Administrator`.
+Чтобы сразу задать другой пароль, добавьте `--admin-password "ваш-пароль"`
+к команде инициализации. Повторный запуск на заполненной БД завершится сообщением
+«БД не пустая» и не изменит пароль.
+
+#### 3. Настройка AppServer
+
+`init-db` завершается после выполнения и **не сохраняет подключение в настройках
+сервера**. Перед обычным запуском укажите ту же БД в `AppDbSettings.json`.
+Продолжая работу в том же окне PowerShell, создайте настройки:
+
+```powershell
+$settingsDir = Join-Path ([Environment]::GetFolderPath("CommonApplicationData")) "FlexiObject/Settings"
+New-Item -ItemType Directory -Path $settingsDir -Force | Out-Null
+
+@{
+    DbType = "sqLight"
+    ConnectionString = $connectionString
+} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $settingsDir "AppDbSettings.json")
+
+@{
+    HostName = "localhost"
+    Port = 5555
+} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $settingsDir "ServerSettings.json")
+```
+
+На Windows это обычно каталог `%ProgramData%/FlexiObject/Settings`.
+Для создания и изменения файлов нужны права записи в этот каталог. Если файлы
+уже существуют, отредактируйте нужные параметры вместо перезаписи примерами.
+`sqLight` — строковое значение существующего типа БД `SQLight`; числовое значение
+для `DbType` использовать не нужно. Абсолютный путь к SQLite-файлу позволяет
+инициализации и серверу обращаться к одной БД независимо от рабочего каталога.
+
+#### 4. Запуск сервера и проверка готовности
+
+```powershell
+dotnet run --project src/AppServer/FlexiObject.AppServer.csproj --no-launch-profile -- serve
+```
+
+Оставьте сервер работающим. В другом окне PowerShell проверьте готовность:
+
+```powershell
+Invoke-RestMethod http://localhost:5555/ready
+```
+
+Перед входом клиента дождитесь HTTP 200 и `IsReady = true`. До завершения запуска
+`/ready` возвращает HTTP 503. Для диагностики доступен также
+`http://localhost:5555/ping`. Обычный запуск сервера применяет миграции, но не
+заменяет команду начального заполнения `init-db`.
+
+#### 5. Запуск AppClient и первый вход
+
+В отдельном терминале из корня репозитория выполните:
+
+```powershell
+dotnet run --project src/AppClient/FlexiObject.AppClient.csproj --no-launch-profile
+```
+
+В окне входа откройте настройки подключения кнопкой с шестерёнкой и добавьте
+серверное подключение: произвольное имя, `Host = localhost`, `Port = 5555`.
+Сохраните и выберите его в списке подключений. Введите логин `Administrator`
+и пароль, заданный при инициализации, либо `Administrator`, если параметр пароля
+не указывался.
+
+После входа на главном экране доступны вкладки «Пользователи», «Группы» и «Папки»
+для создания дополнительных пользователей, групп и папок приложения.
+
+#### Другие СУБД и повторная подготовка
+
+Для SQL Server и PostgreSQL используйте соответственно `--provider SqlServer`
+и `--provider PostgreSql`, строку подключения к целевой БД и соответствующий
+строковый `DbType` в настройках сервера: `msSqlServer` или `postgreSql`.
+Примеры, требования к правам создания БД и диагностика описаны в
+[документации AppServer](src/AppServer/README.md).
+
+Для намеренной очистки заполненной БД предусмотрена отдельная команда `clear-db`
+с подтверждением и резервным копированием по умолчанию. Порядок её использования
+и параметр `--no-backup` также описаны в документации AppServer.
 
 ### Чем можно помочь проекту
 

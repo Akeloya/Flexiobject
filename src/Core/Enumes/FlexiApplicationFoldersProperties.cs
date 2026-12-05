@@ -8,26 +8,26 @@
         #region User Accounts
         UserLoginName = 1,
         UserDisplayName = 2,
-        UserIsAdministrator = 3,
-        UserPassword = 4,
-        UserEmailAddress = 5,
-        UserLocked = 6,
-        UserActive = 7,
-        UserAuthentication = 8,
-        UserWindowsDomainName = 9,
-        UserCalendar = 10,
-        UserDescription = 11,
-        UserLastLogin = 12,
-        UserPhone = 13,
-        UserDepartment = 14,        
+        UserIsAdministrator = 7,
+        UserPassword = 8,
+        UserEmailAddress = 9,
+        UserLocked = 10,
+        UserActive = 11,
+        UserAuthentication = 13,
+        UserWindowsDomainName = 14,
+        UserCalendar = 15,
+        UserDescription = 16,
+        UserLastLogin = 17,
+        UserPhone = 6,
+        UserDepartment = 5,
         #endregion
 
         #region User Groups
-        GroupName = 31,
-        GroupEmailBehavior = 32,
-        GroupEmailAddress = 33,
-        GroupContainedUsers = 34,
-        GroupContainedGroups = 35
+        GroupName = 100,
+        GroupEmailBehavior = 101,
+        GroupEmailAddress = 102,
+        GroupContainedUsers = 103,
+        GroupContainedGroups = 104
         #endregion
     }
 }

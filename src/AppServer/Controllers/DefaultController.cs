@@ -75,6 +75,7 @@ namespace FlexiObject.AppServer.Controllers
         {
             var connection = await _jsonSettingsStore.LoadAsync<AppDbSettings>();
             connection.UserPassword = string.Empty;
+            connection.ConnectionString = null;
             return connection;
         }
     }

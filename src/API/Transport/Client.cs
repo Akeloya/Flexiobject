@@ -8,6 +8,9 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Net;
+using System.Net.Http.Headers;
+using FlexiObject.Core.Exceptions;
 
 namespace FlexiObject.API.Transport
 {
@@ -22,15 +25,24 @@ namespace FlexiObject.API.Transport
         private readonly Guid _clientUid = Guid.NewGuid();
         private readonly ILogger _logger;
         private readonly HttpClient _httpClient;
+        private readonly HttpClientHandler _handler;
 
         public Client()
         {
             _logger = LogManager.GetCurrentClassLogger();
-            _httpClient = new HttpClient();
+            _handler = new HttpClientHandler();
+            _httpClient = new HttpClient(_handler);
+        }
+        public void Authenticate(string token) => _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        private static void EnsureSuccess(HttpResponseMessage result)
+        {
+            if (result.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) throw new UnauthorizedException();
+            result.EnsureSuccessStatusCode();
         }
         public async Task Open(string hostName, int port)
         {
             _httpClient.BaseAddress = new Uri($"http://{hostName}:{port}");
+            if (_httpClient.BaseAddress.IsLoopback) _handler.UseProxy = false;
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
             _logger.Trace($"Creating client to {hostName}:{port}");
 
@@ -39,16 +51,17 @@ namespace FlexiObject.API.Transport
         }
         public async Task<T> GetDataAsync<T>(string requestUri, CancellationToken token)
         {
-            var result = await _httpClient.GetAsync(requestUri, token);
-            result.EnsureSuccessStatusCode();
+            using var result = await _httpClient.GetAsync(requestUri, token).ConfigureAwait(false);
+            EnsureSuccess(result);
             return await result.Content.ReadFromJsonAsync<T>();
         }
 
         public async Task<T> PostDataAsync<T>(string requestUri, object data, CancellationToken token)
         {
-            var jsonContent = JsonContent.Create(data, data.GetType());
-            var result = await _httpClient.PostAsync(requestUri, jsonContent, token);
-            result.EnsureSuccessStatusCode();
+            // EmbedIO's managed listener requires a known Content-Length for these JSON requests.
+            using var jsonContent = new StringContent(System.Text.Json.JsonSerializer.Serialize(data), System.Text.Encoding.UTF8, "application/json");
+            using var result = await _httpClient.PostAsync(requestUri, jsonContent, token).ConfigureAwait(false);
+            EnsureSuccess(result);
             return await result.Content.ReadFromJsonAsync<T>();
         }
 

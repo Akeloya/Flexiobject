@@ -195,11 +195,10 @@ namespace FlexiObject.AppServer.Repositories
         {
             var authMode = string.IsNullOrEmpty(domain) ? FlexiUserAuthTypes.Internal : FlexiUserAuthTypes.Windows;
 
-            var users = _context.AppUsers.Where(p=> p.LoginName == login && p.Password == password && p.LoginMode == authMode);
-            if(authMode == FlexiUserAuthTypes.Windows)
-                users = users.Where(p=> p.DomainName == domain);
-
-            return users.Any();
+            if (authMode != FlexiUserAuthTypes.Internal) return false;
+            var user = _context.AppUsers.SingleOrDefault(p => p.LoginName == login && !p.IsGroup &&
+                p.IsActive && !p.IsLocked && p.LoginMode == authMode);
+            return user != null && FlexiObject.DbProvider.Security.PasswordStorage.Verify(password, user.Password, user.Pwd_enc_type);
         }
     }
 }

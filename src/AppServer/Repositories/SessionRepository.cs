@@ -1,33 +1,25 @@
-﻿using FlexiObject.API.Model;
+using FlexiObject.API.Model;
 using FlexiObject.Core.Config;
 using FlexiObject.Core.Interfaces;
 using FlexiObject.Core.Repository;
-using FlexiObject.Core.Repository.Database;
+using FlexiObject.Core.Utilities;
+using FlexiObject.DbProvider;
+using FlexiObject.DbProvider.Administration;
 
-namespace FlexiObject.AppServer.Repositories
+namespace FlexiObject.AppServer.Repositories;
+
+[Repository(typeof(ISessionRepository), typeof(ServerSessionRepository), true)]
+internal sealed class ServerSessionRepository(IContainer container, IAppDbContextFactory factory) : ISessionRepository
 {
-    [Repository(typeof(ISessionRepository), typeof(ServerSessionRepository), true)]
-    internal class ServerSessionRepository : ISessionRepository
+    public ISession CreateSession(string host, int port)
     {
-        private readonly IContainer _container;
-        public ServerSessionRepository(IContainer container)
-        {
-            _container = container;
-        }
-
-        public ISession CreateSession(string host, int port)
-        {
-            return new Session(_container.Get<Application>(), _container.Get<IUserRepository>(), _container.Get<ICustomObjectRepository>());
-        }
-
-        public ISession CreateSession(string host, int port, string username, string password)
-        {
-            return new Session(_container.Get<Application>(), _container.Get<IUserRepository>(), _container.Get<ICustomObjectRepository>());
-        }
-
-        public void LogOff(ISession session)
-        {
-            session.Logoff();
-        }
+        var user = TaskHelper.RunSync(() => ApplicationAdministration.AuthenticateLocalWindowsAsync(factory));
+        return new Session((Application)container.Get<IApplication>(), ApplicationAdministration.Contract(user), new ApplicationAdministration(factory, user.Id));
     }
+    public ISession CreateSession(string host, int port, string username, string password)
+    {
+        var user = TaskHelper.RunSync(() => ApplicationAdministration.AuthenticateAsync(factory, username, password));
+        return new Session((Application)container.Get<IApplication>(), ApplicationAdministration.Contract(user), new ApplicationAdministration(factory, user.Id));
+    }
+    public void LogOff(ISession session) => session.Logoff();
 }

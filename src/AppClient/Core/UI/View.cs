@@ -27,7 +27,7 @@ namespace FlexiObject.AppClient.Core.UI
             {
                 if (viewValue != null)
                 {
-                    var control = ServiceLocator.Get<ViewLocator>().Build(viewValue);
+                    var control = AppServices.Get<ViewLocator>().Build(viewValue);
                     control.DataContext = viewValue;                    
                     interactElem.Content = control;
                 }

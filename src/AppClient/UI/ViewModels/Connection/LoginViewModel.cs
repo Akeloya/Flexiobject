@@ -20,6 +20,7 @@ namespace FlexiObject.AppClient.UI.ViewModels.Connection
         private readonly FlexiConnectionFactory _connectionFactory;
         private readonly ILogger _logger;
         private bool _disableChanging;
+        private bool _authenticated;
         public LoginViewModel(IJsonSettingsStore jsonSettingsStore, FlexiConnectionFactory connectionFactory, LoggerFactory loggerFactory)
         {
             if (Design.IsDesignMode)
@@ -88,6 +89,7 @@ namespace FlexiObject.AppClient.UI.ViewModels.Connection
 
         public override async Task<bool> CanCloseAsync(CancellationToken cancellationToken = default)
         {
+            if (_authenticated) return true;
             await DialogService.ShowWarningAsync("Точно выйти?");
             return true;
         }
@@ -99,39 +101,35 @@ namespace FlexiObject.AppClient.UI.ViewModels.Connection
                 await DialogService.ShowErrorAsync("Не выбраны настройки подключения");
                 return;
             }
-            await Task.Run(async () =>
+            try
             {
-                try
+                var app = await ApiFactory.GetOrCreateApi().CreateAsync();
+                await Task.Run(() =>
                 {
-                    var app = await ApiFactory.GetOrCreateApi().CreateAsync();
                     if (SelectedConnection.IsStandalone)
-                    {
-                        var session = app.OpenSession("localhost", 9696, LoginName, Password);
-                    }
+                        app.OpenSession("localhost", 9696, LoginName, Password);
                     else
                     {
-                        var settings = SelectedConnection as AppServerSettings;
-                        var session = app.OpenSession(settings.Host, settings.Port, LoginName, Password);
+                        var settings = (AppServerSettings)SelectedConnection;
+                        app.OpenSession(settings.Host, settings.Port, LoginName, Password);
                     }
-
-                    await TryCloseAsync(true);
-                }
-                catch (UnauthorizedException ex)
-                {
-                    _logger.Error(ex);
-                    ApiFactory.ResetApi();
-                    await DialogService.ShowErrorAsync("Access deny");
-                }
-                catch (Exception ex)
-                {
-                    _logger.Error(ex);
-                    ApiFactory.ResetApi();
-                    await DialogService.ShowErrorAsync(ex);
-                }
-
-            });
+                });
+                Password = null;
+                _authenticated = true;
+                await TryCloseAsync(true);
+            }
+            catch (UnauthorizedException)
+            {
+                ApiFactory.ResetApi();
+                await DialogService.ShowErrorAsync("Неверный логин или пароль, либо учётная запись отключена.");
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex);
+                ApiFactory.ResetApi();
+                await DialogService.ShowErrorAsync(ex);
+            }
         }
-
         public Task Close()
         {
             return TryCloseAsync();
