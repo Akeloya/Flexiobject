@@ -1,0 +1,51 @@
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+
+using FlexiObject.Core.Config;
+
+using PropertyChanged;
+
+using System;
+
+namespace FlexiObject.AppClient.Core.UI
+{
+    [DoNotNotify]
+    public class View : AvaloniaObject
+    {
+        static View()
+        {
+            ModelProperty.Changed.Subscribe(x => HandleModelChanged(x.Sender, x.NewValue.GetValueOrDefault<object>()));
+        }
+
+        public static readonly AttachedProperty<object> ModelProperty = AvaloniaProperty.RegisterAttached<View, ContentControl, object>(
+            "Model", null, false, BindingMode.OneWay);
+
+        private static void HandleModelChanged(AvaloniaObject element, object viewValue)
+        {
+            if (element is ContentControl interactElem)
+            {
+                if (viewValue != null)
+                {
+                    var control = AppServices.Get<ViewLocator>().Build(viewValue);
+                    control.DataContext = viewValue;                    
+                    interactElem.Content = control;
+                }
+                else
+                {
+                    interactElem.Content = null;
+                }
+            }
+        }
+
+        public static void SetModel(AvaloniaObject element, object value)
+        {
+            element.SetValue(ModelProperty, value);
+        }
+
+        public static object GetModel(AvaloniaObject element)
+        {
+            return element.GetValue(ModelProperty);
+        }
+    }
+}

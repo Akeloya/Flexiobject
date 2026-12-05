@@ -1,0 +1,627 @@
+﻿<?xml version="1.0" encoding="utf-8"?><Database Name="LegalNew111" EntityNamespace="CoaAutDb" Class="DbModelDataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
+  <Connection Mode="AppSettings" ConnectionString="Integrated Security=True" SettingsObjectName="AppServer.Properties.Settings" SettingsPropertyName="LegalNewConnectionString" Provider="System.Data.SqlClient" />
+  <Table Name="dbo.AppearRule" Member="AppearRules">
+    <Type Name="AppearRule">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="ViewId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="always" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Position" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="ForeColor" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="BackColor" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Picture" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="FontName" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="FontWeight" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="Italic" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="TextDecoration" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.AppearView" Member="AppearViews">
+    <Type Name="AppearView">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="[User]" Member="User" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="ObjectType" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.DefaultValues" Member="DefaultValues">
+    <Type Name="DefaultValue">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ufd" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="folder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="val_bigint" Type="System.Int64" DbType="BigInt" CanBeNull="true" />
+      <Column Name="val_str" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Association Name="ObjectType_DefaultValue" Member="ObjectType" ThisKey="folder" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+      <Association Name="FieldDefinition_DefaultValue" Member="FieldDefinition" ThisKey="ufd" OtherKey="Id" Type="FieldDefinition" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.FormCondition" Member="FormConditions">
+    <Type Name="FormCondition">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="Folder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Position" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="Form" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Object" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Name" Type="System.String" DbType="NChar(130) NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Numbering" Member="Numberings">
+    <Type Name="Numbering">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="area" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="prefix" Type="System.String" DbType="NVarChar(20)" CanBeNull="true" />
+      <Column Name="suffix" Type="System.String" DbType="NVarChar(20)" CanBeNull="true" />
+      <Column Name="leading_zeroes" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="field_width" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="minimum_value" Type="System.String" DbType="NChar(16) NOT NULL" CanBeNull="false" />
+      <Column Name="share_numbers" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="ufd" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Association Name="ObjectType_Numbering" Member="ObjectType" ThisKey="area" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ObjectTypes" Member="ObjectTypes">
+    <Type Name="ObjectType">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="Alias" Type="System.String" DbType="NVarChar(20)" CanBeNull="true" />
+      <Column Name="Name" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="name_scheme" Type="System.String" DbType="NVarChar(100)" CanBeNull="true" />
+      <Column Name="picture_open" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="picture_close" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="parent" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="inherit_ns" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="workflow_hist_fld" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Association Name="ObjectType_DefaultValue" Member="DefaultValue" ThisKey="Id" OtherKey="folder" Type="DefaultValue" />
+      <Association Name="ObjectType_Numbering" Member="Numbering" ThisKey="Id" OtherKey="area" Type="Numbering" />
+      <Association Name="ObjectType_RunTimeTableDef" Member="RunTimeTableDef" ThisKey="Id" OtherKey="id" Type="RunTimeTableDef" />
+      <Association Name="ObjectType_Script" Member="Script" ThisKey="Id" OtherKey="Folder" Type="Script" />
+      <Association Name="ObjectType_FieldDefinition" Member="FieldDefinitions" ThisKey="Id" OtherKey="ObjectType" Type="FieldDefinition" />
+      <Association Name="ObjectType_ListProperty" Member="ListProperties" ThisKey="Id" OtherKey="ObjectType" Type="ListProperty" />
+      <Association Name="ObjectType_Actions" Member="Actions" ThisKey="Id" OtherKey="Folder" Type="Actions" />
+      <Association Name="ObjectType_ObjectReport" Member="ObjectReport" ThisKey="Id" OtherKey="area" Type="ObjectReport" />
+      <Association Name="ObjectType_SummaryDefinition" Member="SummaryDefinition" ThisKey="Id" OtherKey="Folder" Type="SummaryDefinition" />
+      <Association Name="ObjectType_SchemaHistory" Member="SchemaHistory" ThisKey="Id" OtherKey="Folder_Id" Type="SchemaHistory" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Permissions" Member="Permissions">
+    <Type Name="Permission">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ObjectId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="RoleId" Type="System.Guid" DbType="UniqueIdentifier NOT NULL" CanBeNull="false" />
+      <Column Name="Access" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Picture" Member="Pictures">
+    <Type Name="Picture">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="name" Type="System.String" DbType="NVarChar(40) NOT NULL" CanBeNull="false" />
+      <Column Name="data" Type="System.Data.Linq.Binary" DbType="VarBinary(MAX)" CanBeNull="true" UpdateCheck="Never" />
+      <Column Name="is_icon" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.RunTimeFieldDef" Member="RunTimeFieldDefs">
+    <Type Name="RunTimeFieldDef">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="tab_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="field_pos" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="fieldname" Type="System.String" DbType="NVarChar(20) NOT NULL" CanBeNull="false" />
+      <Column Name="data_type" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="field_size" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="has_index" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="part_of_unique_idx" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="FieldDefinition_RunTimeFieldDef" Member="FieldDefinition" ThisKey="id" OtherKey="Id" Type="FieldDefinition" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.RunTimeTableDef" Member="RunTimeTableDefs">
+    <Type Name="RunTimeTableDef">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="tabname" Type="System.String" DbType="NVarChar(17) NOT NULL" CanBeNull="false" />
+      <Column Name="deleted" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Association Name="ObjectType_RunTimeTableDef" Member="ObjectType" ThisKey="id" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Scripts" Member="Scripts">
+    <Type Name="Script">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Folder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Name" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="Script" Member="ScriptStr" Storage="_Script1" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Column Name="Ref" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Num_params" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="DetermFldsValid" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="ObjectType_Script" Member="ObjectType" ThisKey="Folder" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SynchRefFields" Member="SynchRefFields">
+    <Type Name="SynchRefField">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="field" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="partner_field" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="synch_option" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.FieldDefinition" Member="FieldDefinitions">
+    <Type Name="FieldDefinition">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ObjectType" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Name" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Alias" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Type" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="WriteHistory" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="ObjectTypeReference" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Date_prop" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="allow_deletion" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="cascade_delete_ops" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="cascade_copy_ops" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="syncronize_field" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="modFlagRemove" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="modFlagRestore" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="modFlagSync" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="quicksearch_field" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="min_size" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="max_size" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="indexDb" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="allow_mod" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="restriction" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="restrictionScript" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="restrictionScriptId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="restrictionErrMsg" Type="System.String" DbType="NVarChar(256)" CanBeNull="true" />
+      <Column Name="must_match" Type="System.String" DbType="NVarChar(100)" CanBeNull="true" />
+      <Association Name="FieldDefinition_DefaultValue" Member="DefaultValue" ThisKey="Id" OtherKey="ufd" Type="DefaultValue" />
+      <Association Name="FieldDefinition_RunTimeFieldDef" Member="RunTimeFieldDef" ThisKey="Id" OtherKey="id" Type="RunTimeFieldDef" />
+      <Association Name="FieldDefinition_StatusChange" Member="StatusChanges" ThisKey="Id" OtherKey="FieldId" Type="StatusChange" />
+      <Association Name="FieldDefinition_Status" Member="Status" ThisKey="Id" OtherKey="FieldId" Type="Status" />
+      <Association Name="FieldDefinition_ListProperty" Member="ListProperties" ThisKey="Id" OtherKey="FieldId" Type="ListProperty" />
+      <Association Name="ObjectType_FieldDefinition" Member="ObjectType1" ThisKey="ObjectType" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.StChUserFields" Member="StChUserFields">
+    <Type Name="StChUserField">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="Status_change" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="User_field" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.StatusChange" Member="StatusChanges">
+    <Type Name="StatusChange">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="FieldId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Old" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="New" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ObjectType" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Association Name="FieldDefinition_StatusChange" Member="FieldDefinition" ThisKey="FieldId" OtherKey="Id" Type="FieldDefinition" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Status" Member="Status">
+    <Type Name="Status">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Title" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="FieldId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Initial" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Alias" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="ObjectType" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Association Name="FieldDefinition_Status" Member="FieldDefinition" ThisKey="FieldId" OtherKey="Id" Type="FieldDefinition" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SysParamTable" Member="SysParamTables">
+    <Type Name="SysParamTable">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="TableName" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="CachedInClient" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="SysParamTable_SysParam" Member="SysParams" ThisKey="Id" OtherKey="TableId" Type="SysParam" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SysParam" Member="SysParams">
+    <Type Name="SysParam">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="ParamName" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="TableId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ValStr" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
+      <Association Name="SysParamTable_SysParam" Member="SysParamTable" ThisKey="TableId" OtherKey="Id" Type="SysParamTable" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ListProperties" Member="ListProperties">
+    <Type Name="ListProperty">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ObjectType" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="FieldId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Code" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Title" Type="System.String" DbType="NVarChar(256) NOT NULL" CanBeNull="false" />
+      <Column Name="Description" Type="System.String" DbType="NVarChar(256)" CanBeNull="true" />
+      <Column Name="Position" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Association Name="FieldDefinition_ListProperty" Member="FieldDefinition" ThisKey="FieldId" OtherKey="Id" Type="FieldDefinition" IsForeignKey="true" />
+      <Association Name="ObjectType_ListProperty" Member="ObjectType1" ThisKey="ObjectType" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ImportFldIdFields" Member="ImportFldIdFields">
+    <Type Name="ImportFldIdField">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="fld_settings_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ufd" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ImportSettings" Member="ImportSettings">
+    <Type Name="ImportSetting">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="[key]" Member="key" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="name" Type="System.String" DbType="NVarChar(80) NOT NULL" CanBeNull="false" />
+      <Column Name="database_name" Type="System.String" DbType="NVarChar(MAX) NOT NULL" CanBeNull="false" />
+      <Column Name="sql_statement" Type="System.String" DbType="NVarChar(MAX) NOT NULL" CanBeNull="false" />
+      <Column Name="user_" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="data_source_type" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="log_errors" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="logfile_prefix" Type="System.String" DbType="NVarChar(80)" CanBeNull="true" />
+      <Column Name="logpath" Type="System.String" DbType="NVarChar(250)" CanBeNull="true" />
+      <Column Name="use_sql" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="flags" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="reflist_full" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="remove_refs" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="id_columns" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ImportFolderSettgs" Member="ImportFolderSettgs">
+    <Type Name="ImportFolderSettg">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="setting_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="field" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="parent" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="import_type" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="use_creation_rule" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="cache_all_objects" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="include_subfolders" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="performance_flags" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="bulk_size" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ignore_basefilter" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="compatibility_flag" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="id_fields_null" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ImportColMapping" Member="ImportColMappings">
+    <Type Name="ImportColMapping">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="settings_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="source" Type="System.String" DbType="NVarChar(80) NOT NULL" CanBeNull="false" />
+      <Column Name="dest" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="flags" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="attachment_option" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ScheduledTask" Member="ScheduledTasks">
+    <Type Name="ScheduledTask">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="name" Type="System.String" DbType="NVarChar(80) NOT NULL" CanBeNull="false" />
+      <Column Name="type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="result_handling" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="file_format" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="file_name" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="msg_template_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="task_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="import_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="target_folder" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="script_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="script_execution" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Schedule" Member="Schedules">
+    <Type Name="Schedule">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="report" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ufd" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="next_date" Type="System.DateTime" DbType="DateTime2" CanBeNull="true" />
+      <Column Name="start" Type="System.DateTime" DbType="DateTime2 NOT NULL" CanBeNull="false" />
+      <Column Name="duration_num" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="duration_units" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="leadtime_num" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="leadtime_units" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="end_type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="num_occurrences" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="end_date" Type="System.DateTime" DbType="DateTime2" CanBeNull="true" />
+      <Column Name="pattern_type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="subtype" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="repeat_num" Type="System.Int16" DbType="SmallInt" CanBeNull="true" />
+      <Column Name="weekdays" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="day_num" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="weekday_rep" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="weekday_num" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="month_num" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="day_offset" Type="System.Int16" DbType="SmallInt" CanBeNull="true" />
+      <Column Name="enabled" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.InfrastructureProperties" Member="InfrastructureProperties">
+    <Type Name="InfrastructureProperty">
+      <Column Name="Id" AutoSync="Never" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="area" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="type" Type="System.Int16" DbType="SmallInt NOT NULL" CanBeNull="false" />
+      <Column Name="data" Type="System.Data.Linq.Binary" DbType="VarBinary(MAX) NOT NULL" CanBeNull="false" UpdateCheck="Never" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Actions" Member="Actions">
+    <Type Name="Actions">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ActionType" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Folder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Condition" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Title" Type="System.String" DbType="NVarChar(200) NOT NULL" CanBeNull="false" />
+      <Column Name="Description" Type="System.String" DbType="NVarChar(1000)" CanBeNull="true" />
+      <Column Name="Script" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ExecutionParams" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Position" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Association Name="ObjectType_Actions" Member="ObjectType" ThisKey="Folder" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.WindowLayout" Member="WindowLayout">
+    <Type Name="WindowLayout">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="user_" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="width" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="height" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="[left]" Member="left" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="[top]" Member="top" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="maximized" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="panes_stream" Type="System.Data.Linq.Binary" DbType="VarBinary(MAX)" CanBeNull="true" UpdateCheck="Never" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ViewLayoutTmp" Member="ViewLayoutTmp">
+    <Type Name="ViewLayoutTmp">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="User_" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="Folder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Layout" Type="System.Data.Linq.Binary" DbType="VarBinary(MAX) NOT NULL" CanBeNull="false" UpdateCheck="Never" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ObjectReport" Member="ObjectReport">
+    <Type Name="ObjectReport">
+      <Column Name="id" Type="System.Int64" DbType="BigInt NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="area" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="deleted_by_user" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="temporary" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="created" Type="System.DateTime" DbType="SmallDateTime" CanBeNull="true" />
+      <Association Name="ObjectReport_History" Member="History" ThisKey="id" OtherKey="ObjectId" Type="History" />
+      <Association Name="ObjectType_ObjectReport" Member="ObjectType" ThisKey="area" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Condition" Member="Condition">
+    <Type Name="Condition">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="[Rule]" Member="Rule" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Operator" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Parent" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Property" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="KeyProperty" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Comparison" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="ParamName" Type="System.String" DbType="NChar(40)" CanBeNull="true" />
+      <Column Name="AskUser" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="MatchAll" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="PropertyFlag" Type="System.Byte" DbType="TinyInt" CanBeNull="true" />
+      <Column Name="ParamPos" Type="System.Int16" DbType="SmallInt" CanBeNull="true" />
+      <Column Name="ParamSharedName" Type="System.String" DbType="NChar(40)" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.[Rule]" Member="Rule">
+    <Type Name="Rule">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="RuleType" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="RefId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ConditionStps" Member="ConditionStps">
+    <Type Name="ConditionStps">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Condition" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserField" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.UserFieldProp" Member="UserFieldProp">
+    <Type Name="UserFieldProp">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="UsefFieldDef" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Folder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Flag" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="UseScript" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Script" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ConditionParams" Member="ConditionParams">
+    <Type Name="ConditionParams">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Object" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Condition" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Value" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="LongValue" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="StrValue" Type="System.String" DbType="NChar(120)" CanBeNull="true" />
+      <Column Name="DoubleValue" Type="System.Double" DbType="Float NOT NULL" CanBeNull="false" />
+      <Column Name="LongValueHigh" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ObjectType" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SummaryResultFields" Member="SummaryResultFields">
+    <Type Name="SummaryResultFields">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="SummaryDefId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserFieldDef" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Association Name="SummaryDefinition_SummaryResultFields" Member="SummaryDefinition" ThisKey="SummaryDefId" OtherKey="Id" Type="SummaryDefinition" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SummaryAddFields" Member="SummaryAddFields">
+    <Type Name="SummaryAddFields">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="SummaryDef" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserFieldId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Association Name="SummaryAddFields_SummaryAddFieldsStps" Member="SummaryAddFieldsStps" ThisKey="Id" OtherKey="AddFieldId" Type="SummaryAddFieldsStps" />
+      <Association Name="SummaryDefinition_SummaryAddFields" Member="SummaryDefinition" ThisKey="SummaryDef" OtherKey="Id" Type="SummaryDefinition" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SummaryAddFieldsStps" Member="SummaryAddFieldsStps">
+    <Type Name="SummaryAddFieldsStps">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="AddFieldId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserFieldDef" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Association Name="SummaryAddFields_SummaryAddFieldsStps" Member="SummaryAddFields" ThisKey="AddFieldId" OtherKey="Id" Type="SummaryAddFields" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SummaryDefinition" Member="SummaryDefinition">
+    <Type Name="SummaryDefinition">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Name" Type="System.String" DbType="NVarChar(80) NOT NULL" CanBeNull="false" />
+      <Column Name="Type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Folder" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="RefField" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ScriptId" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ModifObjFlags" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="RecalcAfterRemove" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="StoreZero" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Association Name="SummaryDefinition_SummaryResultFields" Member="SummaryResultFields" ThisKey="Id" OtherKey="SummaryDefId" Type="SummaryResultFields" />
+      <Association Name="SummaryDefinition_SummaryAddFields" Member="SummaryAddFields" ThisKey="Id" OtherKey="SummaryDef" Type="SummaryAddFields" />
+      <Association Name="SummaryDefinition_SummaryFieldSteps" Member="SummaryFieldSteps" ThisKey="Id" OtherKey="SummaryDefId" Type="SummaryFieldSteps" />
+      <Association Name="ObjectType_SummaryDefinition" Member="ObjectType" ThisKey="Folder" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SummaryFieldSteps" Member="SummaryFieldSteps">
+    <Type Name="SummaryFieldSteps">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="SummaryDefId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserFieldDef" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Association Name="SummaryDefinition_SummaryFieldSteps" Member="SummaryDefinition" ThisKey="SummaryDefId" OtherKey="Id" Type="SummaryDefinition" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Notifications" Member="Notifications">
+    <Type Name="Notifications">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Created" Type="System.DateTime" DbType="SmallDateTime NOT NULL" CanBeNull="false" />
+      <Column Name="Sender_Id" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="Reciver_Id" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="IsReaded" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Readed_date" Type="System.DateTime" DbType="SmallDateTime" CanBeNull="true" />
+      <Column Name="Linked_object" Type="System.Int64" DbType="BigInt" CanBeNull="true" />
+      <Column Name="Text" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Form" Member="Form">
+    <Type Name="Form">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="Folder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Name" Type="System.String" DbType="NVarChar(255) NOT NULL" CanBeNull="false" />
+      <Column Name="Type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.FormProperty" Member="FormProperty">
+    <Type Name="FormProperty">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="RefType" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Ref" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Name" Type="System.String" DbType="NVarChar(60) NOT NULL" CanBeNull="false" />
+      <Column Name="DataType" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Value" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SchemaHistory" Member="SchemaHistory">
+    <Type Name="SchemaHistory">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="Type" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Reference" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="EventDate" Type="System.DateTime" DbType="SmallDateTime NOT NULL" CanBeNull="false" />
+      <Column Name="User_Id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Folder_Id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Folder_Name" Type="System.String" DbType="NChar(200)" CanBeNull="true" />
+      <Column Name="Old_Name" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Column Name="New_Name" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Column Name="Action" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="Deleted_Reference" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Deleted_Area" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Version" Type="System.String" DbType="NChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Ip_Address" Type="System.String" DbType="NChar(50)" CanBeNull="true" />
+      <Column Name="Username" Type="System.String" DbType="NChar(128)" CanBeNull="true" />
+      <Association Name="ObjectType_SchemaHistory" Member="ObjectType" ThisKey="Folder_Id" OtherKey="Id" Type="ObjectType" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.AppFolders" Member="AppFolders">
+    <Type Name="AppFolders">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="AppFolder_Id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Folder_Id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.AppFolderFields" Member="AppFolderFields">
+    <Type Name="AppFolderFields">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="AppFolder" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="AppField_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="UserField_Id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.AppUsers_UserGroups" Member="AppUsers_UserGroups">
+    <Type Name="AppUsers_UserGroups">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="User_Id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="User_Group" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.AppUsers" Member="AppUsers">
+    <Type Name="AppUsers">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="LoginName" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="DisplayName" Type="System.String" DbType="NVarChar(254) NOT NULL" CanBeNull="false" />
+      <Column Name="FirstName" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="LastName" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="Department" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="Phone" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="Superuser" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Password" Type="System.String" DbType="NChar(254)" CanBeNull="true" />
+      <Column Name="EmailAddress" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="IsGroup" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="GroupMail" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="IsLocked" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="IsActive" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Column Name="Property" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Column Name="LoginMode" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="DomainName" Type="System.String" DbType="NVarChar(254)" CanBeNull="true" />
+      <Column Name="Calendar" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Object_Id" Type="System.Int64" DbType="BigInt" CanBeNull="true" />
+      <Column Name="Modified" Type="System.DateTime" DbType="DateTime2" CanBeNull="true" />
+      <Column Name="Pwd_enc_type" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Privilege" Member="Privilege">
+    <Type Name="Privilege">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="AppUser" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="FolderId" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="[Level]" Member="Level" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.History" Member="History">
+    <Type Name="History">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ObjectId" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="ChangeDate" Type="System.DateTime" DbType="SmallDateTime NOT NULL" CanBeNull="false" />
+      <Column Name="ModifiedBy" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Attribute" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="UserField" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="OldValue" Type="System.String" DbType="NVarChar(256)" CanBeNull="true" />
+      <Column Name="NewValue" Type="System.String" DbType="NVarChar(256)" CanBeNull="true" />
+      <Column Name="State" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Format" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Association Name="ObjectReport_History" Member="ObjectReport" ThisKey="ObjectId" OtherKey="id" Type="ObjectReport" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.DeletionLog" Member="DeletionLog">
+    <Type Name="DeletionLog">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ObjectId" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="FolderId" Type="System.Int64" DbType="BigInt NOT NULL" CanBeNull="false" />
+      <Column Name="ObjectName" Type="System.String" DbType="NVarChar(255) NOT NULL" CanBeNull="false" />
+      <Column Name="DeletedTime" Type="System.DateTime" DbType="SmallDateTime NOT NULL" CanBeNull="false" />
+      <Column Name="DeletedBy" Type="System.String" DbType="NVarChar(500) NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.ConditionValueFlds" Member="ConditionValueFlds">
+    <Type Name="ConditionValueFlds">
+      <Column Name="Id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="CondParams" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Field" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+</Database>

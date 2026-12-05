@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FlexiObject.AppClient.UI.Views.AdministrationView">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20" RowSpacing="12" IsEnabled="{Binding IsAdministrationIdle}">
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="Обновить" Command="{Binding RefreshAdministrationCommand}" />
+      <TextBlock Text="Администрирование" FontSize="24" FontWeight="SemiBold" />
+    </DockPanel>
+    <TabControl Grid.Row="1">
+      <TabItem Header="Пользователи">
+        <Grid ColumnDefinitions="*,320" ColumnSpacing="20" Margin="0,12">
+          <ListBox ItemsSource="{Binding Users}">
+            <ListBox.ItemTemplate><DataTemplate>
+              <StackPanel Margin="4" Spacing="4">
+                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Login}" />
+                <TextBlock Text="Администратор" IsVisible="{Binding IsAdministrator}" FontSize="11" />
+              </StackPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <ScrollViewer Grid.Column="1"><StackPanel Spacing="10">
+            <TextBlock Text="Новый пользователь" FontSize="18" />
+            <TextBox Text="{Binding NewUserLogin}" PlaceholderText="Логин" MaxLength="254" />
+            <TextBox Text="{Binding NewUserName}" PlaceholderText="Отображаемое имя" MaxLength="254" />
+            <TextBox Text="{Binding NewUserPassword}" PlaceholderText="Пароль" PasswordChar="●" />
+            <CheckBox Content="Права администратора" IsChecked="{Binding NewUserAdministrator}" />
+            <TextBlock Text="Группа (необязательно)" />
+            <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding NewUserGroup}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Content="Создать пользователя" Command="{Binding CreateUserCommand}" />
+          </StackPanel></ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Группы">
+        <Grid ColumnDefinitions="*,320" ColumnSpacing="20" Margin="0,12">
+          <ListBox ItemsSource="{Binding Groups}">
+            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}" Margin="4" /></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Column="1" Spacing="10">
+            <TextBlock Text="Новая группа" FontSize="18" />
+            <TextBox Text="{Binding NewGroupName}" PlaceholderText="Название" MaxLength="254" />
+            <Button Content="Создать группу" Command="{Binding CreateGroupCommand}" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Папки">
+        <Grid ColumnDefinitions="*,320" ColumnSpacing="20" Margin="0,12">
+          <ListBox ItemsSource="{Binding Folders}">
+            <ListBox.ItemTemplate><DataTemplate>
+              <StackPanel Margin="4" Spacing="4"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" /><TextBlock Text="{Binding Alias}" /></StackPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Column="1" Spacing="10">
+            <TextBlock Text="Новая папка" FontSize="18" />
+            <TextBox Text="{Binding NewFolderName}" PlaceholderText="Название" MaxLength="100" />
+            <TextBox Text="{Binding NewFolderAlias}" PlaceholderText="Псевдоним" MaxLength="20" />
+            <TextBlock Text="Родительская папка" />
+            <ComboBox ItemsSource="{Binding Folders}" SelectedItem="{Binding NewFolderParent}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Content="Создать папку" Command="{Binding CreateFolderCommand}" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+    </TabControl>
+    <TextBlock Grid.Row="2" Text="{Binding AdministrationMessage}" />
+  </Grid>
+</UserControl>
+

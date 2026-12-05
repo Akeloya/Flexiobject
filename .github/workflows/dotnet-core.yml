@@ -1,10 +1,17 @@
-name: .NET Core
+name: .NET CI
 
 on:
   push:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: ./src
 
 jobs:
   build:
@@ -12,16 +19,48 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Setup .NET Core
-      uses: actions/setup-dotnet@v1
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 6.0.*
-    - name: Clear
-      run: dotnet nuget locals all --clear
+        dotnet-version: '11.0.x'
     - name: Install dependencies
-      run: dotnet restore
+      run: dotnet restore FlexiObject.sln
     - name: Build
-      run: dotnet build --configuration Release --no-restore
+      run: dotnet build FlexiObject.sln --configuration Release --no-restore
+    - name: Wait for SQL Server LocalDB
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        SqlLocalDB start MSSQLLocalDB
+        if ($LASTEXITCODE -ne 0) {
+          throw "Could not start MSSQLLocalDB (exit code $LASTEXITCODE)."
+        }
+
+        # A started LocalDB process may still be completing its first login setup.
+        for ($attempt = 1; $attempt -le 12; $attempt++) {
+          $connection = [System.Data.SqlClient.SqlConnection]::new('Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=true;TrustServerCertificate=true;Pooling=false;Connect Timeout=5')
+          try {
+            $connection.Open()
+            $command = $connection.CreateCommand()
+            try {
+              $command.CommandText = 'SELECT 1'
+              $command.CommandTimeout = 5
+              $null = $command.ExecuteScalar()
+            } finally {
+              $command.Dispose()
+            }
+            Write-Host 'SQL Server LocalDB is ready.'
+            break
+          } catch {
+            if ($attempt -eq 12) { throw }
+            Write-Host "Waiting for SQL Server LocalDB (attempt $attempt/12): $($_.Exception.Message)"
+          } finally {
+            $connection.Dispose()
+          }
+          Start-Sleep -Seconds 5
+        }
     - name: Test
-      run: dotnet test --no-restore --verbosity normal
+      env:
+        FLEXIOBJECT_TEST_SQLSERVER: 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
+      run: dotnet test FlexiObject.sln --configuration Release --no-build --no-restore --verbosity normal

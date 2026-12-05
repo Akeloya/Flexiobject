@@ -1,0 +1,8 @@
+{
+  "DbType": 7,
+  "ServerName": "FlexiObject.db",
+  "DatabaseName": "FlexiObject",
+  "UserName": "",
+  "UserPassword": "",
+  "ConnectionString": "Data Source=FlexiObject.db"
+}
