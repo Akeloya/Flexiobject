@@ -28,6 +28,38 @@ jobs:
       run: dotnet restore FlexiObject.sln
     - name: Build
       run: dotnet build FlexiObject.sln --configuration Release --no-restore
+    - name: Wait for SQL Server LocalDB
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        SqlLocalDB start MSSQLLocalDB
+        if ($LASTEXITCODE -ne 0) {
+          throw "Could not start MSSQLLocalDB (exit code $LASTEXITCODE)."
+        }
+
+        # A started LocalDB process may still be completing its first login setup.
+        for ($attempt = 1; $attempt -le 12; $attempt++) {
+          $connection = [System.Data.SqlClient.SqlConnection]::new('Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=true;TrustServerCertificate=true;Pooling=false;Connect Timeout=5')
+          try {
+            $connection.Open()
+            $command = $connection.CreateCommand()
+            try {
+              $command.CommandText = 'SELECT 1'
+              $command.CommandTimeout = 5
+              $null = $command.ExecuteScalar()
+            } finally {
+              $command.Dispose()
+            }
+            Write-Host 'SQL Server LocalDB is ready.'
+            break
+          } catch {
+            if ($attempt -eq 12) { throw }
+            Write-Host "Waiting for SQL Server LocalDB (attempt $attempt/12): $($_.Exception.Message)"
+          } finally {
+            $connection.Dispose()
+          }
+          Start-Sleep -Seconds 5
+        }
     - name: Test
       env:
         FLEXIOBJECT_TEST_SQLSERVER: 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
