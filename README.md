@@ -1,4 +1,4 @@
-# Flexiobject [![License: GPL v3](https://img.shields.io/github/license/Akeloya/flexiobject.svg)](http://www.gnu.org/licenses/gpl-3.0) [![Build](https://github.com/Akeloya/flexiobject/workflows/.NET%20Core/badge.svg)](https://github.com/Akeloya/flexiobject/actions?query=workflow%3A%22.NET+Core%22)
+# Flexiobject [![License: GPL v3](https://img.shields.io/github/license/Akeloya/flexiobject.svg)](http://www.gnu.org/licenses/gpl-3.0) [![Build](https://github.com/Akeloya/flexiobject/actions/workflows/dotnet-core.yml/badge.svg?branch=master&event=push)](https://github.com/Akeloya/flexiobject/actions/workflows/dotnet-core.yml?query=branch%3Amaster+event%3Apush)
 
 Application for creating and using freely customizable configuration of data, forms, actions and other things
 
